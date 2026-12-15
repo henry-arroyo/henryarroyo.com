@@ -1,0 +1,210 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: The live content editor for henryarroyo.com. The site's own bucket and distribution already exist and are only referred to.
+
+Parameters:
+  SiteBucket: { Type: String, Description: The bucket CloudFront serves the site from }
+  DistributionId: { Type: String, Description: The CloudFront distribution in front of it }
+  SiteUrl: { Type: String, Default: https://henryarroyo.com, Description: No trailing slash }
+  LoginPrefix: { Type: String, AllowedPattern: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$", Description: "A name for the sign-in address, unique in the region" }
+
+Resources:
+  # ── Content ───────────────────────────────────────────
+  ContentBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: RetainExceptOnCreate
+    UpdateReplacePolicy: Retain
+    Properties:
+      PublicAccessBlockConfiguration: { BlockPublicAcls: true, BlockPublicPolicy: true, IgnorePublicAcls: true, RestrictPublicBuckets: true }
+      OwnershipControls: { Rules: [{ ObjectOwnership: BucketOwnerEnforced }] }
+      # A second safety net under the editor's own history.
+      VersioningConfiguration: { Status: Enabled }
+      LifecycleConfiguration:
+        Rules:
+          - { Id: old-copies, Status: Enabled, NoncurrentVersionExpiration: { NoncurrentDays: 90, NewerNoncurrentVersions: 20 } }
+
+  # ── Sign-in: one person, invited by the owner, with an authenticator app ──
+  People:
+    Type: AWS::Cognito::UserPool
+    DeletionPolicy: RetainExceptOnCreate
+    UpdateReplacePolicy: Retain
+    Properties:
+      UserPoolName: !Sub "${AWS::StackName}-people"
+      AdminCreateUserConfig: { AllowAdminCreateUserOnly: true }
+      UsernameAttributes: [email]
+      AutoVerifiedAttributes: [email]
+      MfaConfiguration: "ON"
+      EnabledMfas: [SOFTWARE_TOKEN_MFA]
+      AccountRecoverySetting: { RecoveryMechanisms: [{ Name: verified_email, Priority: 1 }] }
+      Policies: { PasswordPolicy: { MinimumLength: 14, RequireLowercase: false, RequireUppercase: false, RequireNumbers: false, RequireSymbols: false } }
+  LoginDomain:
+    Type: AWS::Cognito::UserPoolDomain
+    Properties: { Domain: !Ref LoginPrefix, UserPoolId: !Ref People, ManagedLoginVersion: 2 }
+  EditorClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      UserPoolId: !Ref People
+      GenerateSecret: false
+      AllowedOAuthFlowsUserPoolClient: true
+      AllowedOAuthFlows: [code]
+      AllowedOAuthScopes: [openid]
+      SupportedIdentityProviders: [COGNITO]
+      CallbackURLs: [!Sub "${SiteUrl}/edit/"]
+      LogoutURLs: [!Sub "${SiteUrl}/edit/"]
+      ExplicitAuthFlows: [ALLOW_REFRESH_TOKEN_AUTH]
+      PreventUserExistenceErrors: ENABLED
+      EnableTokenRevocation: true
+      AccessTokenValidity: 60
+      IdTokenValidity: 60
+      RefreshTokenValidity: 24
+      TokenValidityUnits: { AccessToken: minutes, IdToken: minutes, RefreshToken: hours }
+  LoginStyle:
+    Type: AWS::Cognito::ManagedLoginBranding
+    Properties: { UserPoolId: !Ref People, ClientId: !Ref EditorClient, UseCognitoProvidedValues: true }
+
+  # ── The service behind the editor ─────────────────────
+  EditLogs:
+    Type: AWS::Logs::LogGroup
+    Properties: { LogGroupName: !Sub "/aws/lambda/${AWS::StackName}-edit", RetentionInDays: 30 }
+  EditRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument: { Version: "2012-10-17", Statement: [{ Effect: Allow, Principal: { Service: lambda.amazonaws.com }, Action: sts:AssumeRole }] }
+      Policies:
+        - PolicyName: edit
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - { Effect: Allow, Action: [logs:CreateLogStream, logs:PutLogEvents], Resource: !Sub "${EditLogs.Arn}" }
+              - { Effect: Allow, Action: s3:GetObject, Resource: [!Sub "${ContentBucket.Arn}/content.json", !Sub "${ContentBucket.Arn}/published.json"] }
+              - { Effect: Allow, Action: s3:PutObject, Resource: !Sub "${ContentBucket.Arn}/content.json" }
+              - { Effect: Allow, Action: s3:ListBucket, Resource: !GetAtt ContentBucket.Arn }
+              - { Effect: Allow, Action: [codebuild:StartBuild, codebuild:ListBuildsForProject, codebuild:BatchGetBuilds], Resource: !Sub "arn:${AWS::Partition}:codebuild:${AWS::Region}:${AWS::AccountId}:project/${AWS::StackName}-publish" }
+  EditFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Sub "${AWS::StackName}-edit"
+      Runtime: nodejs22.x
+      Architectures: [arm64]
+      Handler: index.handler
+      MemorySize: 512
+      Timeout: 15
+      Role: !GetAtt EditRole.Arn
+      LoggingConfig: { LogGroup: !Ref EditLogs }
+      Environment: { Variables: { CONTENT_BUCKET: !Ref ContentBucket, BUILD_PROJECT: !Sub "${AWS::StackName}-publish" } }
+      # A placeholder. The first release replaces it.
+      Code:
+        ZipFile: |
+          exports.handler = async () => ({ statusCode: 503, body: JSON.stringify({ error: "The first release hasn't finished yet." }) });
+  EditApi:
+    Type: AWS::ApiGatewayV2::Api
+    Properties:
+      Name: !Sub "${AWS::StackName}-edit"
+      ProtocolType: HTTP
+      CorsConfiguration: { AllowOrigins: [!Ref SiteUrl], AllowMethods: [GET, POST], AllowHeaders: [authorization, content-type], MaxAge: 3600 }
+  EditStage:
+    Type: AWS::ApiGatewayV2::Stage
+    Properties: { ApiId: !Ref EditApi, StageName: $default, AutoDeploy: true, DefaultRouteSettings: { ThrottlingBurstLimit: 20, ThrottlingRateLimit: 10 } }
+  SignedIn:
+    Type: AWS::ApiGatewayV2::Authorizer
+    Properties:
+      ApiId: !Ref EditApi
+      Name: signed-in
+      AuthorizerType: JWT
+      IdentitySource: [$request.header.Authorization]
+      JwtConfiguration: { Audience: [!Ref EditorClient], Issuer: !Sub "https://cognito-idp.${AWS::Region}.amazonaws.com/${People}" }
+  EditIntegration:
+    Type: AWS::ApiGatewayV2::Integration
+    Properties: { ApiId: !Ref EditApi, IntegrationType: AWS_PROXY, IntegrationUri: !GetAtt EditFunction.Arn, PayloadFormatVersion: "2.0" }
+  ReadRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties: { ApiId: !Ref EditApi, RouteKey: "GET /edit", AuthorizationType: JWT, AuthorizerId: !Ref SignedIn, AuthorizationScopes: [openid], Target: !Sub "integrations/${EditIntegration}" }
+  WriteRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties: { ApiId: !Ref EditApi, RouteKey: "POST /edit/{action}", AuthorizationType: JWT, AuthorizerId: !Ref SignedIn, AuthorizationScopes: [openid], Target: !Sub "integrations/${EditIntegration}" }
+  EditPermission:
+    Type: AWS::Lambda::Permission
+    Properties: { FunctionName: !Ref EditFunction, Action: lambda:InvokeFunction, Principal: apigateway.amazonaws.com, SourceArn: !Sub "arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${EditApi}/*" }
+
+  # ── Publishing ────────────────────────────────────────
+  PublishLogs:
+    Type: AWS::Logs::LogGroup
+    Properties: { LogGroupName: !Sub "/aws/codebuild/${AWS::StackName}-publish", RetentionInDays: 30 }
+  PublishRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument: { Version: "2012-10-17", Statement: [{ Effect: Allow, Principal: { Service: codebuild.amazonaws.com }, Action: sts:AssumeRole }] }
+      Policies:
+        - PolicyName: publish
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - { Effect: Allow, Action: [logs:CreateLogStream, logs:PutLogEvents], Resource: !Sub "${PublishLogs.Arn}" }
+              - { Effect: Allow, Action: [s3:GetObject, s3:GetObjectVersion, s3:PutObject], Resource: !Sub "${ContentBucket.Arn}/*" }
+              - { Effect: Allow, Action: [s3:ListBucket, s3:GetBucketLocation], Resource: !GetAtt ContentBucket.Arn }
+              - { Effect: Allow, Action: [s3:PutObject, s3:DeleteObject], Resource: !Sub "arn:${AWS::Partition}:s3:::${SiteBucket}/*" }
+              - { Effect: Allow, Action: cloudfront:CreateInvalidation, Resource: !Sub "arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${DistributionId}" }
+              - { Effect: Allow, Action: lambda:UpdateFunctionCode, Resource: !GetAtt EditFunction.Arn }
+  PublishProject:
+    Type: AWS::CodeBuild::Project
+    Properties:
+      Name: !Sub "${AWS::StackName}-publish"
+      ServiceRole: !GetAtt PublishRole.Arn
+      ConcurrentBuildLimit: 1
+      TimeoutInMinutes: 15
+      Source: { Type: S3, Location: !Sub "${ContentBucket}/source.zip", BuildSpec: hosting/buildspec.yml }
+      Artifacts: { Type: NO_ARTIFACTS }
+      Cache: { Type: S3, Location: !Sub "${ContentBucket}/cache" }
+      LogsConfig: { CloudWatchLogs: { Status: ENABLED, GroupName: !Ref PublishLogs } }
+      Environment:
+        Type: LINUX_CONTAINER
+        ComputeType: BUILD_GENERAL1_SMALL
+        Image: public.ecr.aws/docker/library/node:22.22.0-bookworm
+        EnvironmentVariables:
+          - { Name: CONTENT_BUCKET, Value: !Ref ContentBucket }
+          - { Name: SITE_BUCKET, Value: !Ref SiteBucket }
+          - { Name: DISTRIBUTION_ID, Value: !Ref DistributionId }
+          - { Name: EDIT_FUNCTION, Value: !Ref EditFunction }
+          - { Name: EDIT_API, Value: !GetAtt EditApi.ApiEndpoint }
+          - { Name: EDIT_CLIENT_ID, Value: !Ref EditorClient }
+          - { Name: EDIT_LOGIN, Value: !Sub "https://${LoginPrefix}.auth.${AWS::Region}.amazoncognito.com" }
+
+  # ── Page addresses. Same code as rewrite.js, which the tests keep in step. ──
+  RewriteFunction:
+    Type: AWS::CloudFront::Function
+    Properties:
+      Name: !Sub "${AWS::StackName}-rewrite"
+      AutoPublish: true
+      FunctionConfig: { Comment: Directory addresses for the static site, Runtime: cloudfront-js-2.0 }
+      FunctionCode: |
+        // CloudFront function, viewer request, runtime 2.0. CloudFront's JavaScript is older than Node's: no destructured parameters.
+        // After a change, run it with `aws cloudfront test-function`. Pages are directories: /about/ is stored as /about/index.html.
+        function handler(event) {
+          const request = event.request;
+          const uri = request.uri;
+          if (uri.endsWith("/")) {
+            request.uri = uri + "index.html";
+            return request;
+          }
+          if (uri.split("/").pop().includes(".")) return request;
+
+          // /about?lens=thinker goes to /about/?lens=thinker. Leading slashes collapse, so "//other.site" can't leave this one.
+          const query = [];
+          for (const name in request.querystring) {
+            const entry = request.querystring[name];
+            (entry.multiValue || [entry]).forEach(function (v) {
+              query.push(v.value === "" ? name : name + "=" + v.value);
+            });
+          }
+          return {
+            statusCode: 301,
+            statusDescription: "Moved Permanently",
+            headers: { location: { value: uri.replace(/^[\/\\]+/, "/") + "/" + (query.length ? "?" + query.join("&") : "") } },
+          };
+        }
+
+Outputs:
+  ContentBucket: { Value: !Ref ContentBucket, Description: CONTENT_BUCKET in .env }
+  BuildProject: { Value: !Ref PublishProject, Description: BUILD_PROJECT in .env }
+  PeoplePool: { Value: !Ref People, Description: Where to invite yourself }
+  RewriteFunction: { Value: !GetAtt RewriteFunction.FunctionARN, Description: Attach to the distribution as a viewer request function }
+  EditApi: { Value: !GetAtt EditApi.ApiEndpoint }

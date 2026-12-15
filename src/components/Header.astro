@@ -1,0 +1,105 @@
+---
+import Icon from "./Icon.astro";
+import LensGlyph from "./LensGlyph.astro";
+import MarkA1 from "./MarkA1.astro";
+import MarkB3 from "./MarkB3.astro";
+import { LENSES } from "../lib/schema.ts";
+import { LINKEDIN, lensInfo } from "../lib/lenses.ts";
+
+const here = Astro.url.pathname;
+const current = (path: string) => (here === path ? ("page" as const) : undefined);
+---
+<header class="site-header">
+  <a class="home" href="/" aria-label="Henry Arroyo, home" aria-current={current("/")}>
+    <MarkA1 class="a1" />
+    <MarkB3 class="b3" />
+    <span class="wordmark" aria-hidden="true">Henry Arroyo</span>
+  </a>
+  <nav aria-label="Main">
+    <a href="/about/" aria-current={current("/about/")}>About</a>
+    <a href="/contents/" aria-current={current("/contents/")}>Index</a>
+    <a href={LINKEDIN} rel="me noopener" class="linkedin">LinkedIn <Icon name="out" /></a>
+  </nav>
+  <div class="tools">
+    <a href="/contents/" class="search-open" data-open-search aria-label="Search" aria-keyshortcuts="/ Control+K"><Icon name="search" /></a>
+    <details class="lens-menu needs-js" data-lens-menu>
+      <summary>
+        <span class="glyphs" aria-hidden="true">{LENSES.map((lens) => <span data-view={lens}><LensGlyph lens={lens} /></span>)}</span>
+        <span class="visually-hidden">Lens: </span><span class="name" data-lens-name>Explorer</span>
+        <Icon name="chevron" />
+      </summary>
+      <div class="lens-panel">
+        <p class="meta">See the same site a different way</p>
+        <ul>
+          {LENSES.map((lens) => (
+            <li>
+              <button type="button" data-set-lens={lens} aria-pressed="false">
+                <LensGlyph lens={lens} />
+                <span><b>{lensInfo[lens].name}</b><span class="line">{lensInfo[lens].line}</span></span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        <a class="meta" href="/preferences/">Remembered on this device only. Preferences</a>
+      </div>
+    </details>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: relative; z-index: 20; display: flex; align-items: center; gap: clamp(0.5rem, 2vw, 2rem);
+    flex-wrap: wrap; align-content: center; min-height: var(--header); padding-inline: var(--gutter);
+  }
+  .home { display: flex; align-items: center; gap: 1rem; margin-right: auto; min-height: 2.75rem; text-decoration: none; }
+  .home :global(svg) { height: 1.5rem; width: auto; }
+  .home :global(.b3) { display: none; height: 2.1rem; }
+  :global(html[data-lens="musician"]) .home :global(.a1) { display: none; }
+  :global(html[data-lens="musician"]) .home :global(.b3) { display: block; }
+  .wordmark { font-size: 1rem; letter-spacing: 0.005em; white-space: nowrap; }
+  nav { display: flex; gap: clamp(0.25rem, 1.2vw, 1rem); }
+  nav a { display: inline-flex; align-items: center; gap: 0.3em; min-height: 2.75rem; padding-inline: 0.5rem; font-size: 1rem; text-decoration: none; color: var(--soft); transition: color var(--quick); }
+  nav a:hover, nav a[aria-current] { color: var(--paper); }
+  nav a[aria-current] { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 0.5em; }
+  nav :global(.icon) { width: 0.8em; height: 0.8em; }
+  .tools { display: flex; align-items: center; gap: 0.5rem; }
+  .search-open { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; font-size: 1.2rem; color: var(--soft); }
+  .search-open:hover { color: var(--paper); }
+  .lens-menu { position: relative; }
+  summary {
+    display: flex; align-items: center; gap: 0.55rem; min-height: 2.75rem; padding: 0 0.85rem 0 0.75rem; font-size: 1rem;
+    border: 1px solid var(--line-strong); border-radius: 999px; cursor: pointer; list-style: none; user-select: none; transition: border-color var(--quick);
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary:hover, [open] summary { border-color: var(--paper); }
+  summary :global(.icon) { width: 0.85em; height: 0.85em; transition: transform 240ms var(--ease); }
+  [open] summary > :global(.icon) { transform: rotate(180deg); }
+  .glyphs { display: block; width: 22px; height: 22px; color: var(--accent); }
+  .lens-panel {
+    position: absolute; right: 0; top: calc(100% + 0.6rem); width: min(22.5rem, calc(100vw - 2 * var(--gutter))); padding: 1rem 0.6rem 0.5rem;
+    background: var(--raised); border: 1px solid var(--line-strong); border-radius: 14px; box-shadow: 0 24px 70px rgb(0 0 0 / 0.65);
+    animation: drop 220ms var(--ease);
+  }
+  @keyframes drop { from { opacity: 0; transform: translateY(-6px); } }
+  .lens-panel > .meta { display: block; padding: 0 0.75rem 0.6rem; }
+  .lens-panel > a.meta { padding-block: 0.8rem; margin-top: 0.4rem; border-top: 1px solid var(--line); }
+  .lens-panel button { display: flex; gap: 0.9rem; width: 100%; padding: 0.6rem 0.75rem; border-radius: 9px; transition: background var(--quick); }
+  .lens-panel button > :global(svg) { flex: none; margin-top: 0.15rem; color: var(--dim); }
+  .lens-panel button:hover { background: rgb(255 255 255 / 0.06); }
+  .lens-panel button[aria-pressed="true"] > :global(svg), .lens-panel button[aria-pressed="true"] b { color: var(--accent); }
+  .lens-panel b { display: block; font-weight: 500; line-height: 1.35; }
+  .line { display: block; font-size: 0.9rem; line-height: 1.4; color: var(--soft); }
+
+  @media (max-width: 52rem) {
+    :global(:root) { --header: 4.25rem; }
+    .wordmark { display: none; }
+  }
+  @media (max-width: 44rem) {
+    :global(:root) { --header: 6.75rem; }
+    .site-header { gap: 0; }
+    nav { order: 3; width: 100%; gap: 1.25rem; }
+    nav a { padding-inline: 0; }
+    .tools { gap: 0.15rem; flex-wrap: wrap; justify-content: flex-end; max-width: calc(100% - 4rem); }
+    nav { flex-wrap: wrap; }
+  }
+</style>

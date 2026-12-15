@@ -1,0 +1,187 @@
+---
+import Icon from "../Icon.astro";
+import Player from "../Player.astro";
+import { nodes } from "../../lib/content.ts";
+import { copy } from "../../lib/copy.ts";
+import { pathOf } from "../../lib/lenses.ts";
+
+/** Seven slide positions, seven stops. Every fact is in the published record. */
+const { stops } = copy.musician;
+/** The closed slide is longer than its travel, so the tubes always overlap. A slide that leaves the horn is a bad night. */
+const TRAVEL = 390;
+/** Each semitone lengthens the tube by a factor of 2^(1/12), so positions spread out as you go. */
+const reach = (position: number) => ((2 ** ((position - 1) / 12) - 1) / (2 ** (6 / 12) - 1)) * TRAVEL;
+const CLOSED = 570;
+const recordings = nodes.filter((n) => n.kind === "recording");
+const more = nodes.filter((n) => n.lenses.includes("musician") && ["idea", "question", "essay"].includes(n.kind));
+---
+<section class="mus" data-view="musician" data-musician>
+  <header>
+    <h1 class="display">{copy.musician.heading}</h1>
+    <p>{copy.musician.intro}</p>
+  </header>
+
+  <figure class="horn">
+    <svg viewBox="0 0 1060 230" role="img" aria-label="A trombone with its slide in first position" data-horn>
+      <g class="ticks">
+        {stops.map((_, i) => <line x1={CLOSED + reach(i + 1) + 34} x2={CLOSED + reach(i + 1) + 34} y1="196" y2="210" />)}
+      </g>
+      <g class="inner"><path d={`M100 112H${CLOSED + 10}M100 168H${CLOSED + 10}`} /></g>
+      <path d="M110 112H60A29 29 0 0 1 60 54H292" />
+      <path class="bell" d="M290 54C372 53 416 38 448 2C464 30 464 78 448 106C416 70 372 55 290 54Z" />
+      <path class="mouthpiece" d="M100 168H44M44 159V177" />
+      <path class="brace" d="M124 54V112M124 112V168" />
+      <g class="slide" data-slide>
+        <path d={`M150 112H${CLOSED}A28 28 0 0 1 ${CLOSED} 168H150`} />
+        <path class="brace" d="M168 112V168" />
+      </g>
+    </svg>
+    <ol class="stops" aria-label="Slide positions">
+      {stops.map((s, i) => (
+        <li style={`--x:${((CLOSED + reach(i + 1) + 34) / 1060) * 100}%`}><button type="button" data-position={i + 1} aria-pressed={i === 0 ? "true" : "false"} aria-label={`Position ${i + 1}: ${s.title}`}>{i + 1}</button></li>
+      ))}
+    </ol>
+  </figure>
+
+  <div class="stories">
+    {stops.map((s, i) => (
+      <article data-stop={i + 1} class:list={{ "is-on": i === 0 }}>
+        <p class="when">{s.when}</p>
+        <h2 class="display">{s.title}</h2>
+        <p>{s.text}</p>
+        <a class="action" href={s.href}><span>Read more</span> <Icon name="arrow" /></a>
+      </article>
+    ))}
+  </div>
+
+  <div class="recordings">
+    <div class="say">
+      <h2 class="display">{copy.musician.recordingsHeading}</h2>
+      <p>{copy.musician.recordingsText}</p>
+    </div>
+    <ul>
+      {recordings.map((n) => (
+        <li data-domains={n.domains.join(" ")}>
+          <Player node={n}><a class="display" href={pathOf(n)}>{n.title}</a><span>{n.summary}</span></Player>
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <div class="harmonics needs-js">
+    <div class="say">
+      <h2 class="display">{copy.musician.harmonicsHeading}</h2>
+      <p>{copy.musician.harmonicsText}</p>
+      <p class="note" role="status" data-note></p>
+      <button type="button" class="button" data-sound aria-pressed="false"><Icon name="sound" /> <span>Turn sound on</span></button>
+    </div>
+    <div class="series" role="group" aria-label="Harmonics">
+      {Array.from({ length: 8 }, (_, i) => i + 1).map((n) => (
+        <button type="button" data-partial={n} aria-pressed={n === 4 ? "true" : "false"} aria-label={`Harmonic ${n}`}>
+          <b>{n}</b>
+          <svg viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true">
+            {[1, -1].map((sign) => {
+              const w = 400 / n;
+              return <path d={`M0 20${Array.from({ length: n }, (_, k) => `Q${w * (k + 0.5)} ${20 + (k % 2 ? -1 : 1) * sign * 34} ${w * (k + 1)} 20`).join("")}`} />;
+            })}
+          </svg>
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <div class="rhythm">
+    <figure data-rhythm>
+      {[3, 2].map((beats) => <div class="row"><b>{beats}</b><div>{Array.from({ length: beats }, (_, i) => <i style={`left:${(i / beats) * 100}%`} data-beat={i / beats}></i>)}</div></div>)}
+    </figure>
+    <div class="say">
+      <h2 class="display">{copy.musician.rhythmHeading}</h2>
+      <p>{copy.musician.rhythmText}</p>
+      <button type="button" class="button needs-js" data-play-rhythm>Play one bar</button>
+    </div>
+  </div>
+
+  <ul class="more">
+    {more.map((n) => <li data-domains={n.domains.join(" ")}><a href={pathOf(n)}><b class="display">{n.title}</b><span>{n.summary}</span></a></li>)}
+  </ul>
+</section>
+
+<script>
+  import "../../scripts/musician.ts";
+</script>
+
+<style>
+  .mus { padding: clamp(2rem, 6vh, 4.5rem) var(--gutter) 4rem; max-width: 96rem; margin-inline: auto; overflow: clip; }
+  header { display: grid; grid-template-columns: 1.6fr 1fr; gap: 1.25rem 4rem; align-items: end; }
+  h1 { font-size: clamp(2.9rem, 6.6vw, 6.6rem); line-height: 0.98; max-width: 11em; }
+  header p { font-size: 1.2rem; color: var(--soft); max-width: 25rem; }
+
+  .horn { margin-top: 2.5rem; position: relative; }
+  .horn svg { width: 100%; overflow: visible; touch-action: pan-y; cursor: ew-resize; }
+  .horn path { fill: none; stroke: var(--accent); stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; }
+  .horn .inner path { stroke-width: 2.5; opacity: 0.75; }
+  .horn .bell { fill: var(--field); }
+  .horn .brace { stroke-width: 2.5; }
+  .slide { transition: transform 620ms var(--ease); }
+  .slide path:first-child { stroke-width: 7; }
+  .ticks line { stroke: var(--line-strong); stroke-width: 1.5; }
+  .stops { position: relative; height: 2.75rem; }
+  .stops li { position: absolute; left: var(--x); transform: translateX(-50%); }
+  .stops button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; color: var(--soft); font-size: 1.1rem; transition: background var(--quick), color var(--quick); }
+  .stops button:hover { color: var(--paper); }
+  .stops button[aria-pressed="true"] { background: var(--accent); color: var(--field); }
+
+  .stories { display: grid; margin-top: 1.75rem; }
+  .stories article { grid-area: 1 / 1; display: grid; grid-template-columns: 9rem minmax(0, 1fr) minmax(0, 1.2fr) auto; gap: 0.5rem 2.5rem; align-items: baseline; padding-top: 1.4rem; border-top: 1px solid var(--line); transition: opacity 320ms ease, visibility 320ms; }
+  :global(html.js) .stories article:not(.is-on) { opacity: 0; visibility: hidden; }
+  :global(html:not(.js)) .stories article { grid-area: auto; }
+  .stories .when { color: var(--accent); }
+  .stories h2 { font-size: clamp(1.7rem, 2.6vw, 2.4rem); line-height: 1.1; }
+  .stories p:not(.when) { color: var(--soft); font-size: 1.1rem; }
+
+  .recordings { display: grid; grid-template-columns: 1fr 1.4fr; gap: 2.5rem 5rem; align-items: start; margin-top: clamp(4.5rem, 15vh, 9rem); }
+  .recordings li { border-top: 1px solid var(--line); }
+  .recordings li:last-child { border-bottom: 1px solid var(--line); }
+  .recordings a { font-size: 1.55rem; line-height: 1.2; text-decoration: none; }
+  .recordings a:hover { color: var(--accent); }
+  .recordings li span { display: block; color: var(--soft); }
+
+  .harmonics, .rhythm { display: grid; grid-template-columns: 1fr 1.4fr; gap: 2.5rem 5rem; align-items: center; margin-top: clamp(4.5rem, 15vh, 9rem); }
+  .rhythm { grid-template-columns: 1.4fr 1fr; }
+  .say h2 { font-size: clamp(2rem, 3.4vw, 3.2rem); margin-bottom: 1rem; }
+  .say p { color: var(--soft); font-size: 1.1rem; max-width: 30rem; }
+  .say .note { margin: 1.2rem 0; min-height: 3.2em; color: var(--paper); }
+  .say .button { margin-top: 0.5rem; font-size: 1rem; }
+  .series button { display: grid; grid-template-columns: 2rem 1fr; align-items: center; gap: 0.75rem; width: 100%; height: 2.9rem; }
+  .series b { font-weight: 400; color: var(--dim); font-variant-numeric: tabular-nums; }
+  .series svg { width: 100%; height: 2.1rem; overflow: visible; }
+  .series path { fill: none; stroke: var(--paper); stroke-width: 1.25; opacity: 0.32; vector-effect: non-scaling-stroke; transition: opacity var(--quick), stroke var(--quick); }
+  .series button:hover path { opacity: 0.75; }
+  .series button[aria-pressed="true"] path { opacity: 1; stroke: var(--accent); stroke-width: 2; }
+  .series button[aria-pressed="true"] b { color: var(--accent); }
+
+  .rhythm .row { display: grid; grid-template-columns: 2rem 1fr; align-items: center; gap: 1.2rem; height: 5rem; font-size: 1.3rem; }
+  .rhythm .row b { font-weight: 400; color: var(--dim); }
+  .rhythm .row > div { position: relative; height: 1px; background: var(--line-strong); }
+  .rhythm i { position: absolute; top: 50%; width: 1.4rem; height: 1.4rem; margin: -0.7rem 0 0 -0.7rem; border-radius: 50%; border: 1.5px solid var(--accent); background: var(--field); transition: background 260ms ease; }
+  .rhythm i:global(.is-struck) { background: var(--accent); transition-duration: 0ms; }
+
+  .more { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 2.5rem 3rem; margin-top: clamp(4.5rem, 14vh, 8rem); }
+  .more li { transition: opacity var(--slow); }
+  .more a { text-decoration: none; }
+  .more b { display: block; font-size: 1.55rem; line-height: 1.15; margin-bottom: 0.4rem; }
+  .more span { color: var(--soft); }
+  .more a:hover b { color: var(--accent); }
+  .is-off { opacity: 0.35; }
+
+  @media (max-width: 58rem) {
+    header, .recordings, .harmonics, .rhythm { grid-template-columns: 1fr; }
+    .rhythm .say { order: -1; }
+    .horn { margin-inline: -0.4rem; }
+    .stops button { font-size: 1rem; width: 1.65rem; border-radius: 999px; }
+    .stops { display: flex; justify-content: space-between; margin-top: 0.5rem; }
+    .stops li { position: static; transform: none; }
+    .stops button { width: 2.6rem; }
+    .stories article { grid-template-columns: 1fr; align-content: start; }
+  }
+</style>

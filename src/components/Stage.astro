@@ -1,0 +1,262 @@
+---
+/** The constellation. Explorer and Performer share it, so stars never move between them. */
+import Icon from "./Icon.astro";
+import { edges, nodes, publicGraph } from "../lib/content.ts";
+import { copy } from "../lib/copy.ts";
+import { pathOf, relationInfo } from "../lib/lenses.ts";
+import { RELATIONS } from "../lib/schema.ts";
+
+const points = new Map(publicGraph.nodes.map((n) => [n.id, n.map]));
+const json = JSON.stringify(publicGraph).replaceAll("<", "\\u003c");
+---
+<section class="stage" data-view="explorer performer" data-stage aria-label="Map of ideas">
+  <div class="intro" data-view="explorer" data-intro>
+    <h1 class="display">Henry Arroyo</h1>
+    <p>{copy.explorer.intro}</p>
+    <a class="action needs-js" href="/?edge=listening" data-edge="listening"><span>Start with Listening</span> <Icon name="arrow" /></a>
+    <p class="hint meta needs-js">Or choose any star.</p>
+  </div>
+
+  <div class="panel" data-view="explorer" data-detail aria-live="polite" hidden></div>
+  <div class="panel game" data-view="performer" data-game>
+    <h1 class="display">Six Degrees</h1>
+    <noscript><p>This game needs JavaScript. The <a href="/contents/">index</a> has everything it links to.</p></noscript>
+  </div>
+
+  <div class="chart" data-chart>
+    <p class="visually-hidden" id="map-help">Arrow keys move between stars. Enter selects one. Escape returns to the whole map.</p>
+    <div class="frame" data-frame>
+      <svg class="lines" viewBox="0 0 1000 700" preserveAspectRatio="none" aria-hidden="true">
+        {edges.map((e) => {
+          const a = points.get(e.from)!;
+          const b = points.get(e.to)!;
+          const minor = [e.from, e.to].some((id) => !["domain", "idea"].includes(nodes.find((n) => n.id === id)!.kind));
+          return (
+            <g data-edge-line={e.id} class:list={["edge", `is-${e.relation}`, { "is-minor": minor, "is-invite": e.id === "listening" }]}>
+              <line class="hit" x1={a.x} y1={a.y} x2={b.x} y2={b.y} />
+              <line class="seen" x1={a.x} y1={a.y} x2={b.x} y2={b.y} />
+            </g>
+          );
+        })}
+      </svg>
+      <ul class="stars" aria-label="Stars" aria-describedby="map-help">
+        {publicGraph.nodes.map((n) => (
+          <li>
+            <a
+              href={pathOf(n)}
+              data-star={n.id}
+              class:list={["star", `is-${n.kind}`, `side-${n.map.side}`]}
+              style={`left:${n.map.x / 10}%;top:${n.map.y / 7}%;--r:${(n.kind === "domain" ? 3.4 : 1.2) + Math.sqrt(n.size) * 0.85}px;--c:var(--star-${n.domains[0]})`}
+            ><span class="dot"></span><span class="name">{n.label}</span></a>
+          </li>
+        ))}
+      </ul>
+      <div class="edge-label" data-edge-label aria-hidden="true">Listening</div>
+    </div>
+  </div>
+
+  <div class="instruments needs-js">
+    <ul class="legend meta" aria-label="What the lines mean">
+      {RELATIONS.map((r) => <li title={relationInfo[r].line}><svg width="26" height="2" aria-hidden="true"><line class={`key is-${r}`} x1="0" y1="1" x2="26" y2="1" /></svg>{relationInfo[r].name}</li>)}
+    </ul>
+    <div class="zoom" role="group" aria-label="Map view">
+      <button type="button" data-zoom="out" aria-label="Zoom out"><Icon name="minus" /></button>
+      <button type="button" data-zoom="in" aria-label="Zoom in"><Icon name="plus" /></button>
+      <button type="button" data-zoom="reset" aria-label="Recenter the map"><Icon name="center" /></button>
+      <button type="button" class="immerse" data-immerse data-view="explorer"><Icon name="cube" /> <span>Step inside</span></button>
+    </div>
+  </div>
+  <script is:inline type="application/json" id="graph" set:html={json} />
+</section>
+
+<dialog class="immersive" id="immersive" aria-label="Immersive view of the map">
+  <div class="space" data-space></div>
+  <div class="caption" data-caption aria-live="polite"></div>
+  <div class="bar">
+    <p class="meta">Drag to look around. Scroll to move. Arrow keys work too.</p>
+    <button type="button" class="button" data-3d="in" aria-label="Move closer"><Icon name="plus" /></button>
+    <button type="button" class="button" data-3d="out" aria-label="Move back"><Icon name="minus" /></button>
+    <button type="button" class="button" data-3d="reset">Recenter</button>
+    <button type="button" class="button is-primary" data-3d="exit">Exit</button>
+  </div>
+</dialog>
+
+<style is:global>
+  .stage { position: relative; height: max(calc(100svh - var(--header)), 39rem); margin-top: 0; }
+  .chart { position: absolute; inset: calc(-1 * var(--header)) 0 0; overflow: clip; }
+  .chart.is-draggable { cursor: grab; }
+  .chart.is-dragging { cursor: grabbing; user-select: none; }
+  .frame { position: absolute; inset: 8.2rem 9rem 7rem max(31rem, 37%); }
+  html[data-lens="performer"] .frame { left: max(35rem, 43%); }
+  .lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+
+  .intro, .panel { position: absolute; z-index: 3; left: var(--gutter); width: min(26rem, 34vw); }
+  .intro { top: 50%; transform: translateY(-56%); }
+  .intro h1 { max-width: 4.2em; font-size: clamp(4rem, 7.1vw, 7.5rem); line-height: 0.94; margin-left: -0.04em; }
+  .intro p:not(.hint) { margin: 1.6rem 0 1.9rem; max-width: 22rem; font-size: 1.3rem; line-height: 1.5; color: var(--soft); }
+  .intro .hint { margin-top: 0.1rem; font-size: 1rem; }
+
+  /* Lines. Style says what kind of claim the connection makes. */
+  .edge line { vector-effect: non-scaling-stroke; }
+  .edge .hit { stroke: transparent; stroke-width: 18; pointer-events: stroke; cursor: pointer; }
+  .edge .seen, .key { stroke: var(--paper); stroke-width: 1; stroke-linecap: round; }
+  .edge .seen { opacity: 0.2; pointer-events: none; transition: opacity 320ms ease, stroke 320ms ease; }
+  .is-perspective:is(.key), .is-perspective .seen { stroke-dasharray: 14 5; }
+  .is-analogy:is(.key), .is-analogy .seen { stroke-dasharray: 5 5; }
+  .is-question:is(.key), .is-question .seen { stroke-dasharray: 1 5; stroke-width: 1.6; }
+  .is-speculation:is(.key), .is-speculation .seen { stroke-dasharray: 7 5 1 5; }
+  .edge.is-minor .seen { opacity: 0; }
+  .edge.is-minor .hit { pointer-events: none; }
+  .edge.is-invite .seen { stroke: var(--star-leadership); opacity: 0.85; }
+  .has-focus .edge .seen { opacity: 0.07; stroke: var(--paper); }
+  .has-focus .edge.is-minor .seen { opacity: 0; }
+  .frame .edge.is-lit .seen { opacity: 0.6; }
+  .frame .edge.is-lit .hit { pointer-events: stroke; }
+  .frame .edge:hover .seen, .frame .edge.is-chosen .seen { opacity: 1; stroke: var(--star-leadership); }
+  .frame .edge.is-walked .seen { opacity: 1; stroke: var(--accent); stroke-width: 2; stroke-dasharray: none; }
+
+  .star {
+    position: absolute; width: 2.75rem; height: 2.75rem; margin: -1.375rem 0 0 -1.375rem; display: grid; place-items: center;
+    text-decoration: none; color: var(--paper); transition: opacity 320ms ease;
+  }
+  .dot { width: calc(var(--r) * 2); height: calc(var(--r) * 2); border-radius: 50%; background: var(--c); box-shadow: 0 0 calc(var(--r) * 2.4) color-mix(in srgb, var(--c) 55%, transparent); transition: transform 260ms var(--ease), box-shadow 260ms; }
+  .is-domain .dot { box-shadow: 0 0 6px var(--c), 0 0 26px color-mix(in srgb, var(--c) 45%, transparent); }
+  .star:hover .dot, .star.is-selected .dot { transform: scale(1.5); }
+  .star:focus-visible { outline: none; }
+  .star:focus-visible .dot { outline: 2px solid var(--paper); outline-offset: 6px; }
+  .star .name {
+    position: absolute; left: calc(50% + var(--r) + 0.65rem); white-space: nowrap; font-size: 0.9375rem; line-height: 1.2; color: var(--soft);
+    text-shadow: 0 0 8px var(--field), 0 0 3px var(--field), 0 0 1px var(--field); transition: opacity 240ms ease, color 240ms ease;
+  }
+  .star.side-left .name { left: auto; right: calc(50% + var(--r) + 0.65rem); }
+  .star.side-above .name { left: 50%; transform: translateX(-50%); bottom: calc(50% + var(--r) + 0.5rem); }
+  .star.side-below .name { left: 50%; transform: translateX(-50%); top: calc(50% + var(--r) + 0.5rem); }
+  .star.flip-right .name { left: calc(50% + var(--r) + 0.65rem); right: auto; top: auto; bottom: auto; transform: none; }
+  .star.flip-left .name { right: calc(50% + var(--r) + 0.65rem); left: auto; top: auto; bottom: auto; transform: none; }
+  .star.is-domain .name { font-family: var(--serif); font-size: 1.6rem; font-weight: 360; letter-spacing: -0.01em; color: var(--paper); }
+  .star:not(.is-domain, .is-idea) .name { opacity: 0; }
+  .star:not(.is-domain, .is-idea) .dot { opacity: 0.8; }
+  .frame.is-close .name, .star:hover .name, .star:focus-visible .name { opacity: 1 !important; color: var(--paper); }
+  .star:hover, .star:focus-visible { z-index: 5; }
+  .has-focus .star { opacity: 0.32; }
+  .has-focus .star:not(.is-domain, .is-near, .is-selected) .name { opacity: 0; }
+  .has-focus .star.is-near, .has-focus .star.is-selected, .has-focus .star:hover, .has-focus .star:focus-visible, .has-focus .star.is-walked { opacity: 1; }
+  .has-focus .star.is-near .name, .has-focus .star.is-selected .name, .has-focus .star.is-walked .name { opacity: 1 !important; color: var(--paper); }
+  .star.is-target { opacity: 1 !important; }
+  .star.is-target .name { opacity: 1 !important; color: var(--accent) !important; }
+  .star.is-target::before { content: ""; position: absolute; width: calc(var(--r) * 2 + 1.1rem); aspect-ratio: 1; border: 1.5px solid var(--accent); border-radius: 50%; }
+  .star.is-here .dot { transform: scale(1.35); background: var(--accent); }
+
+  .edge-label {
+    position: absolute; left: 0; top: 0; padding: 0 0.5rem; font-family: var(--serif); font-style: italic; font-size: 1.2rem; line-height: 1.3; white-space: nowrap;
+    color: var(--star-leadership); pointer-events: none; opacity: 0; transition: opacity 240ms; text-shadow: 0 0 8px var(--field), 0 0 3px var(--field);
+  }
+  .edge-label.is-on { opacity: 1; }
+  html:not(.js) .edge-label { display: none; }
+
+  .instruments { position: absolute; z-index: 4; inset: auto var(--gutter) 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: 2rem; pointer-events: none; }
+  .instruments > * { pointer-events: auto; }
+  .legend { display: flex; flex-wrap: wrap; gap: 0.2rem 1.5rem; }
+  .legend li { display: flex; align-items: center; gap: 0.6rem; }
+  .zoom { display: flex; align-items: center; color: var(--soft); }
+  .zoom button { display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem; min-width: 2.75rem; height: 2.75rem; font-size: 1.1rem; }
+  .zoom button:hover { color: var(--paper); }
+  .zoom .immerse { margin-left: 0.9rem; padding-left: 1.4rem; font-size: 1rem; border-left: 1px solid var(--line); white-space: nowrap; }
+  html[data-lens="explorer"] .zoom .immerse { display: inline-flex; }
+  html[data-lens="performer"] .zoom .immerse { display: none; }
+
+  /* Reading panel, shared by a selected star and the game */
+  .panel { top: clamp(1rem, 6vh, 5rem); bottom: 5rem; overflow-y: auto; overscroll-behavior: auto; padding: 0.25rem 1rem 1rem 0.25rem; scrollbar-width: thin; }
+  .panel.game { width: min(31rem, 39vw); top: 1.5rem; }
+  .panel .back { margin: 0 0 1.4rem; font-size: 1rem; color: var(--soft); }
+  .panel h2 { font-size: clamp(2.2rem, 3.2vw, 3.1rem); margin: 0.25rem 0 0.9rem; outline: none; }
+  .panel .lead { font-size: 1.2rem; line-height: 1.5; color: var(--soft); }
+  .panel .explain { font-family: var(--serif); font-size: 1.5rem; line-height: 1.4; font-weight: 350; }
+  .panel .ends { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.75rem; }
+  .panel h3 { margin: 2rem 0 0.35rem; font-size: 1rem; color: var(--dim); }
+  .link-row { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 1rem; width: 100%; min-height: 2.75rem; padding: 0.55rem 0; border-top: 1px solid var(--line); }
+  .link-row .to { font-size: 1.0625rem; }
+  .link-row .via { font-family: var(--serif); font-style: italic; font-size: 1.0625rem; color: var(--dim); text-align: right; transition: color var(--quick); }
+  .link-row:hover .via, .link-row:focus-visible .via { color: var(--accent); }
+  .link-row:hover .to { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+
+  /* Game */
+  .game h1, .game h2 { font-size: clamp(2.7rem, 4.6vw, 4.6rem); line-height: 0.94; margin: 0.4rem 0 1.2rem; outline: none; }
+  .game h1 i { font-style: normal; color: var(--accent); }
+  .game .score { display: flex; align-items: center; gap: 0.9rem; }
+  .game .pips { display: flex; gap: 0.4rem; }
+  .game .pips i { width: 0.8rem; height: 0.8rem; border: 1.5px solid var(--accent); border-radius: 50%; }
+  .game .pips i.is-left { background: var(--accent); }
+  .game .trail { display: flex; flex-wrap: wrap; gap: 0.15rem 0.5rem; margin: 1.3rem 0 0; font-size: 1.0625rem; }
+  .game .trail li + li::before { content: "→"; margin-right: 0.5rem; color: var(--dim); }
+  .game .trail li:last-child { color: var(--accent); }
+  .game .crossed { margin-top: 1.2rem; padding: 1rem 1.2rem; background: var(--raised); border-radius: 12px; }
+  .game .crossed b { font-weight: 500; }
+  .game .crossed p { margin-top: 0.3rem; color: var(--soft); line-height: 1.5; }
+  .game .choices { margin-top: 0.5rem; }
+  .game .game-tools { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.4rem; }
+  .game .game-tools .button { font-size: 1rem; }
+  .game .notice { margin: 0 0 1rem; color: var(--accent); }
+  .game .route { margin: 1.5rem 0; }
+  .game .route li { padding: 0.9rem 0; border-top: 1px solid var(--line); }
+  .game .route p { color: var(--soft); line-height: 1.5; margin-top: 0.2rem; }
+  .game .others { margin-top: 2rem; }
+
+  /* First visit: the sky arrives, then the lines, then the names. */
+  @keyframes arrive { from { opacity: 0; } }
+  html.js[data-motion="full"] .frame:not(.has-focus) .lines { animation: arrive 1.4s 250ms ease backwards; }
+  html.js[data-motion="full"] .frame:not(.has-focus) .name { animation: arrive 900ms 700ms ease backwards; }
+  html.js[data-motion="full"] .intro > * { animation: arrive 900ms ease backwards; }
+  html.js[data-motion="full"] .intro > :nth-child(n + 2) { animation-delay: 220ms; }
+
+  @media (max-width: 78rem) {
+    .legend li:nth-child(n) { gap: 0.4rem; }
+    .legend { gap: 0.2rem 1rem; }
+    .frame { right: 6rem; }
+  }
+
+  /* Small screens: words, then a compact chart, then the neighborhood as a list. */
+  @media (max-width: 58rem) {
+    .stage { display: grid !important; height: auto; padding-bottom: 1.5rem; }
+    html:not([data-lens="explorer"], [data-lens="performer"]) .stage { display: none !important; }
+    .intro, .panel, .panel.game { position: static; width: auto; transform: none; overflow: visible; padding: 0 var(--gutter); }
+    .intro { padding-top: 1.75rem; }
+    .intro h1 { max-width: none; font-size: clamp(3rem, 14.5vw, 5rem); line-height: 1.04; }
+    .intro p:not(.hint) { margin: 0.9rem 0 0.4rem; font-size: 1.1875rem; max-width: 26rem; }
+    .intro .hint { display: none; }
+    .chart { position: relative; inset: auto; height: min(62svh, 31rem); }
+    html[data-lens="performer"] .chart { height: min(36svh, 18rem); order: 1; }
+    html[data-lens="performer"] .panel.game { order: 3; padding-top: 0.5rem; }
+    html[data-lens="performer"] .instruments { order: 2; }
+    .chart.is-draggable { cursor: auto; }
+    .frame, html[data-lens="performer"] .frame { inset: 2.2rem 5.2rem 1.6rem 2.2rem; }
+    .star.is-domain .name { font-size: 1.25rem; }
+    .star.is-idea .name { opacity: 0; }
+    /* The list below names the neighbors; a small chart only needs the landmarks. */
+    .has-focus .star.is-near:not(.is-domain, .is-target, .is-walked) .name { opacity: 0 !important; }
+    .edge-label { font-size: 1.05rem; }
+    .instruments { position: static; padding: 0.25rem var(--gutter) 0; justify-content: flex-end; }
+    .legend { display: none; }
+    .zoom { width: 100%; flex-wrap: wrap; }
+    .zoom .immerse { margin-left: auto; border: 0; }
+    .panel[data-detail] { padding-top: 1.5rem; padding-bottom: 1.5rem; scroll-margin-top: 1rem; }
+    .stage.has-selection .intro { display: none; }
+    .stage.has-selection .chart { height: min(44svh, 22rem); }
+    .stage.has-selection .chart { order: 1; }
+    .stage.has-selection .instruments { order: 2; }
+    .stage.has-selection .panel[data-detail] { order: 3; }
+  }
+
+  .immersive { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #020307; color: var(--paper); overflow: hidden; }
+  .space { position: absolute; inset: 0; touch-action: none; }
+  .space canvas { display: block; outline: none; }
+  .space .tag { position: absolute; left: 0; top: 0; min-height: 1.75rem; padding: 0 0.5rem 0 0.9rem; white-space: nowrap; font-size: 0.9375rem; color: var(--soft); text-shadow: 0 0 6px #000; will-change: transform; }
+  .space .tag.is-domain { font-family: var(--serif); font-size: 1.5rem; color: var(--paper); }
+  .space .tag.is-near, .space .tag:hover, .space .tag.is-selected { color: var(--star-leadership); }
+  .caption { position: absolute; left: var(--gutter); bottom: 5.5rem; width: min(24rem, calc(100vw - 2 * var(--gutter))); pointer-events: none; text-shadow: 0 0 12px #000; }
+  .caption h2 { font-size: clamp(2rem, 4vw, 3rem); margin-bottom: 0.6rem; }
+  .caption p { color: var(--soft); }
+  .bar { position: absolute; inset: auto var(--gutter) 1.25rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+  .bar .meta { margin-right: auto; }
+  @media (max-width: 40rem) { .bar .meta { width: 100%; } .bar [data-3d="exit"] { margin-left: auto; } .caption { bottom: 8rem; } }
+</style>

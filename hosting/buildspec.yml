@@ -1,0 +1,11 @@
+version: 0.2
+phases:
+  install:
+    commands:
+      - npm ci --no-audit --no-fund
+  build:
+    commands:
+      - node scripts/publish.ts
+cache:
+  paths:
+    - /root/.npm/**/*

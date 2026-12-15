@@ -1,0 +1,61 @@
+---
+/** A three-node cluster following the majority rule. A model, with no live data behind it. */
+---
+<figure class="quorum" data-quorum>
+  <div class="nodes" role="group" aria-label="Cluster nodes">
+    <svg viewBox="0 0 300 230" aria-hidden="true">
+      <path data-link="0 1" d="M60 180L150 50" /><path data-link="1 2" d="M150 50L240 180" /><path data-link="0 2" d="M60 180L240 180" />
+    </svg>
+    {[["A", 20, 78.3], ["B", 50, 21.7], ["C", 80, 78.3]].map(([n, x, y]) => (
+      <button type="button" aria-pressed="true" aria-label={`Node ${n}, running`} data-member={n} style={`left:${x}%;top:${y}%`}><span>{n}</span></button>
+    ))}
+  </div>
+  <figcaption>
+    <p class="state" role="status" data-state>3 of 3 votes. The cluster agrees.</p>
+    <p class="meta needs-js">Switch nodes off and on. A cluster keeps working while more than half of its members can vote. This is a model of the rule, not a live system.</p>
+    <noscript><p class="meta">With three members, two votes are a majority, so the cluster can lose any one. Lose two and it stops.</p></noscript>
+  </figcaption>
+</figure>
+
+<script>
+  for (const figure of document.querySelectorAll<HTMLElement>("[data-quorum]")) {
+    const members = [...figure.querySelectorAll<HTMLButtonElement>("[data-member]")];
+    const state = figure.querySelector<HTMLElement>("[data-state]")!;
+    const up = (b: HTMLButtonElement | undefined) => b?.getAttribute("aria-pressed") === "true";
+    const update = () => {
+      const votes = members.filter(up).length;
+      const majority = votes > members.length / 2;
+      figure.classList.toggle("is-lost", !majority);
+      for (const link of figure.querySelectorAll<SVGPathElement>("[data-link]")) {
+        link.classList.toggle("is-down", !link.dataset.link!.split(" ").every((i) => up(members[Number(i)])));
+      }
+      state.textContent =
+        votes === 3 ? "3 of 3 votes. The cluster agrees."
+        : majority ? "2 of 3 votes. Still a majority, so work continues."
+        : votes === 1 ? "1 of 3 votes. No majority, so it stops rather than guess."
+        : "0 of 3 votes. Very quiet.";
+    };
+    for (const button of members) {
+      button.addEventListener("click", () => {
+        const next = !up(button);
+        button.setAttribute("aria-pressed", String(next));
+        button.setAttribute("aria-label", `Node ${button.dataset.member}, ${next ? "running" : "off"}`);
+        update();
+      });
+    }
+  }
+</script>
+
+<style>
+  .quorum { display: grid; grid-template-columns: minmax(0, 20rem) minmax(0, 24rem); gap: 1.5rem 3rem; align-items: center; }
+  .nodes { position: relative; aspect-ratio: 300 / 230; }
+  svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  path { stroke: var(--accent); stroke-width: 1.5; transition: opacity 240ms; }
+  path.is-down { opacity: 0.2; stroke-dasharray: 3 5; }
+  button { position: absolute; width: 4.25rem; height: 4.25rem; margin: -2.125rem 0 0 -2.125rem; display: grid; place-items: center; background: var(--accent); color: var(--field); border: 1.5px solid var(--accent); border-radius: 10px; font-family: var(--meta); font-size: 1.2rem; transition: background 200ms, color 200ms; }
+  button[aria-pressed="false"] { background: var(--field); color: var(--dim); border-color: var(--line-strong); border-style: dashed; }
+  .state { font-size: 1.35rem; line-height: 1.35; min-height: 2.7em; }
+  .is-lost .state { color: #ffb5a0; }
+  .meta { margin-top: 0.6rem; }
+  @media (max-width: 40rem) { .quorum { grid-template-columns: 1fr; } .nodes { max-width: 19rem; } }
+</style>

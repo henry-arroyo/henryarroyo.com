@@ -1,0 +1,73 @@
+---
+import "../styles/global.css";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import Search from "../components/Search.astro";
+import serif from "@fontsource-variable/newsreader/files/newsreader-latin-opsz-normal.woff2?url";
+import sans from "@fontsource-variable/instrument-sans/files/instrument-sans-latin-wdth-normal.woff2?url";
+
+interface Props { title: string; description: string; type?: "website" | "article"; noindex?: boolean; nodeId?: string }
+const { title, description, type = "website", noindex = false, nodeId } = Astro.props;
+const fullTitle = title === "Henry Arroyo" ? title : `${title} — Henry Arroyo`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="en" data-lens="explorer" data-motion="full">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL("/share.png", Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#05060a" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="preload" href={serif} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={sans} as="font" type="font/woff2" crossorigin />
+    <script is:inline>
+      // Runs before first paint. Precedence: valid URL lens, saved cookie, Explorer.
+      (function () {
+        var root = document.documentElement;
+        var ok = /^(explorer|professional|engineer|musician|thinker|performer)$/;
+        var lens = "", saved = "", motion = "";
+        root.classList.add("js");
+        try { saved = (/(?:^|; )lens=([^;]*)/.exec(document.cookie) || [])[1] || ""; } catch (e) {}
+        try { lens = new URLSearchParams(location.search).get("lens") || ""; } catch (e) {}
+        try { motion = (JSON.parse(localStorage.getItem("ha:v1")) || {}).motion || ""; } catch (e) {}
+        root.dataset.lens = ok.test(lens) ? lens : ok.test(saved) ? saved : "explorer";
+        if (motion === "reduced" || (motion !== "full" && matchMedia("(prefers-reduced-motion: reduce)").matches)) root.dataset.motion = "reduced";
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <Header />
+    <main id="main" tabindex="-1" data-node-page={nodeId}><slot /></main>
+    <Footer />
+    <Search />
+    <aside class="shared-lens" aria-label="Shared link">
+      <p>This link opened in the <b data-lens-name>shared</b> lens.</p>
+      <div><button class="button is-primary" data-keep-lens>Keep this lens</button> <button class="button" data-leave-lens>Use mine</button></div>
+    </aside>
+    <script>import "../scripts/site.ts";</script>
+  </body>
+</html>
+
+<style>
+  .shared-lens { display: none; }
+  :global(html[data-shared]) .shared-lens {
+    position: fixed; z-index: 30; bottom: 1rem; left: 50%; transform: translateX(-50%); display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.25rem;
+    width: max-content; max-width: calc(100vw - 2rem); padding: 0.75rem 0.9rem 0.75rem 1.35rem; background: var(--raised); border: 1px solid var(--line-strong); border-radius: 20px;
+  }
+  .shared-lens b { font-weight: 500; color: var(--accent); }
+  .shared-lens .button { font-size: 1rem; }
+  .shared-lens > div { display: flex; gap: 0.5rem; }
+  main { outline: none; }
+</style>

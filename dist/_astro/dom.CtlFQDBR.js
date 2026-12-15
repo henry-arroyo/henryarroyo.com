@@ -1,0 +1,1 @@
+function r(l,i={},...o){const t=document.createElement(l);for(const[n,e]of Object.entries(i))e===void 0||e===!1||e===null||(n==="onClick"?t.addEventListener("click",e):t.setAttribute(n,e===!0?"":String(e)));return t.append(...o.filter(n=>!!n)),t}const c=(l,...i)=>l.replaceChildren(...i.filter(o=>!!o));export{c as f,r as h};

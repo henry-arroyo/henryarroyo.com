@@ -1,0 +1,22 @@
+---
+import Icon from "./Icon.astro";
+import { LINKEDIN } from "../lib/lenses.ts";
+---
+<footer class="site-footer meta">
+  <p>Henry Arroyo, Maui</p>
+  <ul>
+    <li><a href={LINKEDIN} rel="me noopener">LinkedIn <Icon name="out" /></a></li>
+    <li><a href="/contents/">Index</a></li>
+    <li><a href="/preferences/">Preferences</a></li>
+    <li><a href="/about/#this-site">About this site</a></li>
+  </ul>
+</footer>
+
+<style>
+  .site-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 2rem; padding: 1.5rem var(--gutter) 2rem; }
+  p { padding-block: 0.6rem; }
+  ul { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+  a { display: inline-flex; align-items: center; gap: 0.3em; min-height: 2.75rem; text-decoration: none; }
+  a:hover { color: var(--paper); text-decoration: underline; }
+  a :global(.icon) { width: 0.8em; height: 0.8em; }
+</style>

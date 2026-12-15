@@ -1,0 +1,31 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Icon from "../components/Icon.astro";
+import { copy, paragraphs } from "../lib/copy.ts";
+import { LINKEDIN } from "../lib/lenses.ts";
+---
+<Layout title="About" description="Henry Arroyo is a technology executive, systems engineer and professional trombonist on Maui.">
+  <div class="page about" data-reading>
+    <h1 class="display">{copy.about.heading}</h1>
+    <div class="columns">
+      <div class="prose">
+        {paragraphs(copy.about.body).map((html) => <p set:html={html} />)}
+        <a class="action" href={LINKEDIN} rel="me noopener"><span>Connect on LinkedIn</span> <Icon name="out" /></a>
+      </div>
+      <aside id="this-site">
+        <h2>{copy.about.siteHeading}</h2>
+        {paragraphs(copy.about.siteBody).map((html) => <p set:html={html} />)}
+        <p class="meta">Star positions: d3-celestial by Olaf Frohn, from the XHIP catalogue. Type: Newsreader, Instrument Sans and IBM Plex Mono.</p>
+      </aside>
+    </div>
+  </div>
+</Layout>
+
+<style>
+  h1 { font-size: clamp(2.6rem, 6.4vw, 5.8rem); max-width: 12.5em; }
+  .columns { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 4rem clamp(3rem, 8vw, 8rem); margin-top: clamp(2.5rem, 8vh, 5rem); }
+  aside { color: var(--soft); scroll-margin-top: 2rem; }
+  aside h2 { color: var(--paper); font-size: 1.2rem; font-weight: 500; margin-bottom: 0.8rem; }
+  aside p + p { margin-top: 1em; }
+  @media (max-width: 58rem) { .columns { grid-template-columns: 1fr; } }
+</style>

@@ -1,0 +1,124 @@
+---
+import Icon from "../Icon.astro";
+import Room from "../Room.astro";
+import { nodes } from "../../lib/content.ts";
+import { pathOf } from "../../lib/lenses.ts";
+
+const questions = nodes.filter((n) => n.kind === "question");
+/** A 3:2 Lissajous figure: what a perfect fifth looks like. */
+const fifth = Array.from({ length: 241 }, (_, i) => {
+  const t = (i / 240) * Math.PI * 2;
+  return `${i ? "L" : "M"}${(150 + 138 * Math.sin(3 * t + 0.6)).toFixed(1)} ${(150 + 138 * Math.sin(2 * t)).toFixed(1)}`;
+}).join("");
+---
+<section class="think" data-view="thinker" data-thinker>
+  {questions.map((q, i) => (
+    <article class:list={{ "is-on": i === 0 }} data-question data-domains={q.domains.join(" ")}>
+      <div class="ask">
+        {q.id === "space-inside-a-room" && <Room><h1 class="display">{q.title}</h1></Room>}
+        {q.id === "roman-numerals" && (
+          <>
+            <h1 class="display">{q.title}</h1>
+            <p class="sum"><span data-sum>XLVII × XIX</span> <button type="button" class="button needs-js" data-swap>Change the notation</button></p>
+          </>
+        )}
+        {q.id === "alien-jazz" && (
+          <div class="fifth">
+            <h1 class="display">{q.title}</h1>
+            <figure><svg viewBox="0 0 300 300" aria-hidden="true"><path d={fifth} /></svg><figcaption class="meta">Two tones in the ratio 3 to 2, drawn against each other. No ears required.</figcaption></figure>
+          </div>
+        )}
+        {!["space-inside-a-room", "roman-numerals", "alien-jazz"].includes(q.id) && <h1 class="display">{q.title}</h1>}
+      </div>
+      <div class="sides">
+        <div class="side" data-side="view"><h2>Where I lean</h2><p>{q.view}</p></div>
+        <div class="side" data-side="objection"><h2>The strongest objection</h2><p>{q.objection}</p></div>
+      </div>
+      <div class="steps">
+        <button type="button" class="action needs-js" data-next-thought><span>See where I lean</span> <Icon name="arrow" /></button>
+        <a class="action" href={pathOf(q)} data-whole><span>Read the whole thought</span> <Icon name="arrow" /></a>
+      </div>
+    </article>
+  ))}
+  <nav class="needs-js" aria-label="Questions">
+    <ol>{questions.map((q, i) => <li><button type="button" data-ask={i} aria-pressed={i === 0 ? "true" : "false"}>{q.title}</button></li>)}</ol>
+  </nav>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>("[data-thinker]")!;
+  const articles = [...root.querySelectorAll<HTMLElement>("[data-question]")];
+  const tabs = [...root.querySelectorAll<HTMLButtonElement>("[data-ask]")];
+
+  for (const article of articles) {
+    const next = article.querySelector<HTMLButtonElement>("[data-next-thought]")!;
+    const label = next.querySelector("span")!;
+    const sides = ["view", "objection"].map((s) => article.querySelector<HTMLElement>(`[data-side="${s}"]`)!);
+    let shown = 0;
+    next.addEventListener("click", () => {
+      const side = sides[shown];
+      if (!side) return;
+      side.classList.add("is-said");
+      side.tabIndex = -1;
+      side.focus({ preventScroll: true });
+      if (side.getBoundingClientRect().bottom > innerHeight) side.scrollIntoView({ block: "center", behavior: document.documentElement.dataset.motion === "reduced" ? "instant" : "smooth" });
+      shown += 1;
+      label.textContent = "Now the strongest objection";
+      next.hidden = shown === sides.length;
+      article.classList.toggle("is-complete", shown === sides.length);
+    });
+  }
+  for (const tab of tabs) {
+    tab.addEventListener("click", () => {
+      const index = Number(tab.dataset.ask);
+      articles.forEach((a, i) => a.classList.toggle("is-on", i === index));
+      tabs.forEach((t) => t.setAttribute("aria-pressed", String(t === tab)));
+      const title = articles[index]!.querySelector<HTMLElement>("h1")!;
+      title.tabIndex = -1;
+      title.focus({ preventScroll: true });
+      scrollTo({ top: 0, behavior: "instant" });
+    });
+  }
+  const sum = root.querySelector<HTMLElement>("[data-sum]");
+  let modern = false;
+  root.querySelector("[data-swap]")?.addEventListener("click", () => {
+    modern = !modern;
+    if (sum) sum.textContent = modern ? "47 × 19 = 893" : "XLVII × XIX";
+  });
+</script>
+
+<style>
+  .think { min-height: calc(100svh - var(--header)); display: flex !important; flex-direction: column; padding: clamp(1.5rem, 9vh, 7rem) var(--gutter) 2rem; max-width: 96rem; margin-inline: auto; }
+  :global(html:not([data-lens="thinker"])) .think { display: none !important; }
+  article { flex: 1; padding-bottom: 4rem; transition: opacity var(--slow); }
+  :global(html.js) article:not(.is-on) { display: none; }
+  :global(html.js[data-motion="full"]) article.is-on h1 { animation: settle 1.1s ease backwards; }
+  @keyframes settle { from { opacity: 0; } }
+  .ask { max-width: 62rem; }
+  h1 { font-size: clamp(2.9rem, 7.4vw, 7rem); line-height: 1; max-width: 11em; outline: none; }
+  .sum { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2.5rem; margin-top: 3rem; font-family: var(--serif); font-size: clamp(1.9rem, 3.4vw, 3rem); color: var(--soft); }
+  .sum span { min-width: 8.2em; }
+  .sum .button { font-family: var(--sans); font-size: 1rem; }
+  .fifth { display: grid; grid-template-columns: 1fr minmax(10rem, 19rem); gap: 2rem 4rem; align-items: center; }
+  .fifth path { fill: none; stroke: var(--paper); stroke-width: 1; opacity: 0.8; }
+  .fifth figcaption { margin-top: 1rem; }
+  .sides { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem clamp(3rem, 12vw, 12rem); margin-top: clamp(2rem, 7vh, 4.5rem); max-width: 76rem; }
+  .side { outline: none; transition: opacity 900ms ease; }
+  .side h2 { font-size: 1rem; color: var(--dim); margin-bottom: 0.7rem; }
+  .side p { font-family: var(--serif); font-size: 1.4rem; line-height: 1.45; font-weight: 340; }
+  :global(html.js) .side:not(.is-said) { opacity: 0; visibility: hidden; }
+  :global(html.js) article:not(:has(.is-said)) .sides { display: none; }
+  .steps { display: flex; flex-wrap: wrap; gap: 0 2.5rem; margin-top: 2rem; }
+  .steps .action { font-size: 1.125rem; }
+  :global(html.js) article:not(.is-complete) [data-whole] { color: var(--dim); }
+  nav ol { display: flex; flex-wrap: wrap; gap: 0 2.75rem; }
+  nav button { min-height: 2.75rem; color: var(--dim); transition: color var(--quick); }
+  nav button:hover, nav button[aria-pressed="true"] { color: var(--paper); }
+  .is-off { opacity: 0.5; }
+  @media (max-width: 58rem) {
+    .sides, .fifth { grid-template-columns: 1fr; }
+    .fifth figure { max-width: 13rem; }
+    nav ol { flex-direction: column; }
+    :global(html.js) .side:not(.is-said) { display: none; }
+  }
+</style>

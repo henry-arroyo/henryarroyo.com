@@ -1,0 +1,135 @@
+---
+import { render } from "astro:content";
+import Layout from "../../layouts/Layout.astro";
+import Icon from "../../components/Icon.astro";
+import Player from "../../components/Player.astro";
+import Quorum from "../../components/Quorum.astro";
+import Room from "../../components/Room.astro";
+import { connectionsOf, entryFor, nodes, span } from "../../lib/content.ts";
+import { domainInfo, kindInfo, pathOf, relationInfo } from "../../lib/lenses.ts";
+import type { NodeData } from "../../lib/schema.ts";
+
+export function getStaticPaths() {
+  return nodes.map((node) => ({ params: { section: kindInfo[node.kind].section, id: node.id }, props: { node } }));
+}
+interface Props { node: NodeData }
+const { node } = Astro.props;
+const { Content } = await render(entryFor(node.id));
+const connections = connectionsOf(node.id);
+const kind = kindInfo[node.kind];
+const isLong = node.kind === "essay" || node.kind === "question" || node.kind === "project";
+const inside = node.kind === "domain" ? nodes.filter((n) => n.id !== node.id && n.kind !== "domain" && n.domains.includes(node.domains[0]!)) : [];
+const heading = node.organization && node.kind === "experience" ? `${node.title}${node.title.includes(node.organization) ? "" : `, ${node.organization}`}` : node.title;
+---
+<Layout title={heading} description={node.summary} type={isLong ? "article" : "website"} nodeId={node.id}>
+  <div class="page sheet" style={`--c:var(--star-${node.domains[0]})`}>
+    <article data-reading>
+      <header>
+        <p class="crumbs meta"><a href={`/${kind.section}/`}>{kind.many}</a></p>
+        <h1 class="display">{node.title}</h1>
+        {node.organization && <p class="org">{node.organization}{node.start && <span> {span(node)}</span>}</p>}
+        <p class="summary">{node.summary}</p>
+      </header>
+      {node.steps && (
+        <ol class="steps">
+          {node.steps.map((s) => <li><span class="meta">{s.start} – {s.end ?? "present"}</span><b>{s.title}</b></li>)}
+        </ol>
+      )}
+      {node.soundcloud && <div class="listen"><Player node={node} /></div>}
+      <div class="prose"><Content /></div>
+      {node.id === "homelab" && <div class="model"><Quorum /></div>}
+      {node.id === "space-inside-a-room" && <div class="model"><Room><p class="display in-room">What happens to the space inside a room?</p></Room></div>}
+      {node.view && (
+        <div class="sides">
+          <section><h2>Where I lean</h2><p>{node.view}</p></section>
+          <section><h2>The strongest objection</h2><p>{node.objection}</p></section>
+        </div>
+      )}
+      {inside.length > 0 && (
+        <section class="inside">
+          <h2 class="display">In {domainInfo[node.domains[0]!]}</h2>
+          <ul>{inside.map((n) => <li><a href={pathOf(n)}><b>{n.kind === "experience" ? `${n.title}, ${n.organization}` : n.title}</b><span>{n.summary}</span></a></li>)}</ul>
+        </section>
+      )}
+    </article>
+
+    <aside aria-labelledby="connections">
+      <p class="facts meta" data-view="engineer">kind: {kind.one.toLowerCase()}<br />subjects: {node.domains.join(", ")}<br />connections: {connections.length}</p>
+      <h2 id="connections">Connected to</h2>
+      <ul>
+        {connections.map(({ edge, node: other }) => (
+          <li>
+            <a href={pathOf(other)}>{other.label ?? other.title}</a> <i>{edge.label}</i>
+            <p>{edge.explanation}</p>
+            {edge.relation !== "evidence" && <p class="meta">{relationInfo[edge.relation].name}</p>}
+          </li>
+        ))}
+      </ul>
+      <a class="action" href={`/?lens=explorer&node=${node.id}`} data-fixed-lens><span>See it on the map</span> <Icon name="arrow" /></a>
+      <a class="action" href="/?lens=performer" data-fixed-lens data-view="performer"><span>Back to the game</span> <Icon name="arrow" /></a>
+    </aside>
+  </div>
+</Layout>
+
+<style>
+  .sheet { display: grid; grid-template-columns: minmax(0, 1fr) 19rem; gap: 4rem clamp(3rem, 7vw, 7rem); }
+  .crumbs a { display: inline-flex; align-items: center; min-height: 2.75rem; text-decoration: none; }
+  .crumbs a:hover { text-decoration: underline; color: var(--paper); }
+  h1 { font-size: clamp(2.7rem, 6.2vw, 5.4rem); max-width: 12em; margin-left: -0.03em; overflow-wrap: break-word; }
+  .org { margin-top: 1rem; font-size: 1.25rem; }
+  .org span { color: var(--dim); margin-left: 0.8rem; font-variant-numeric: tabular-nums; }
+  .summary { max-width: 32rem; margin: 1.25rem 0 0; font-size: 1.4rem; line-height: 1.45; color: var(--soft); }
+  .listen { margin-top: 2rem; max-width: var(--measure); }
+  .prose { margin-top: 3rem; }
+  .steps { margin-top: 2.5rem; max-width: var(--measure); }
+  .steps li { display: grid; grid-template-columns: 8rem 1fr; gap: 1rem; align-items: baseline; padding: 0.85rem 0; border-top: 1px solid var(--line); }
+  .steps li:last-child { border-bottom: 1px solid var(--line); }
+  .steps b { font-weight: 500; }
+  .model { margin-top: 3rem; max-width: 46rem; }
+  .in-room { font-size: clamp(1.6rem, 3.4vw, 2.6rem); }
+  .sides { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem 3rem; margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--line-strong); }
+  .sides h2 { font-size: 1rem; color: var(--dim); margin-bottom: 0.6rem; }
+  .sides p { font-family: var(--serif); font-size: 1.3rem; line-height: 1.45; }
+  .inside { margin-top: 4rem; }
+  .inside h2 { font-size: 1.9rem; margin-bottom: 1rem; }
+  .inside li { border-top: 1px solid var(--line); }
+  .inside a { display: block; padding: 0.95rem 0; text-decoration: none; }
+  .inside b { display: block; font-weight: 500; font-size: 1.125rem; }
+  .inside a:hover b { text-decoration: underline; text-decoration-thickness: 1px; }
+  .inside span { color: var(--soft); }
+
+  aside { padding-top: 2.75rem; font-size: 1rem; }
+  aside h2 { color: var(--dim); font-size: 1rem; margin-bottom: 0.9rem; }
+  aside li { position: relative; padding: 0 0 1.5rem 1.5rem; border-left: 1px solid var(--line-strong); margin-left: 0.25rem; }
+  aside li:last-child { padding-bottom: 0.5rem; }
+  aside li::before { content: ""; position: absolute; left: -4px; top: 0.6em; width: 7px; height: 7px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 4px var(--field); }
+  aside li a { font-weight: 500; }
+  aside li i { font-family: var(--serif); color: var(--accent); margin-left: 0.35rem; white-space: nowrap; }
+  aside li p { color: var(--soft); line-height: 1.5; margin-top: 0.2rem; font-size: 0.975rem; }
+  aside li p.meta { color: var(--dim); font-size: 0.875rem; }
+  aside .action { margin-top: 1rem; }
+  .facts { margin-bottom: 2rem; padding: 0.9rem 1rem; border: 1px solid var(--line-strong); }
+
+  /* Lenses change how a page is set, never what it says. */
+  :global(html[data-lens="engineer"]) .sheet { grid-template-columns: 19rem minmax(0, 1fr); }
+  :global(html[data-lens="engineer"]) .sheet article { order: 2; }
+  :global(html[data-lens="engineer"]) .prose { counter-reset: part; }
+  :global(html[data-lens="engineer"]) .prose :global(h2) { counter-increment: part; }
+  :global(html[data-lens="engineer"]) .prose :global(h2)::before { content: counter(part) ". "; color: var(--accent); }
+  :global(html[data-lens="thinker"]) .sheet { grid-template-columns: 1fr; gap: 8rem; }
+  :global(html[data-lens="thinker"]) article { padding-left: clamp(0rem, 14vw, 14rem); }
+  :global(html[data-lens="thinker"]) .prose { margin-top: 6rem; font-family: var(--serif); font-size: 1.35rem; }
+  :global(html[data-lens="thinker"]) aside { padding-left: clamp(0rem, 14vw, 14rem); max-width: 60rem; }
+  :global(html[data-lens="musician"]) .summary { font-family: var(--serif); font-style: italic; font-size: 1.6rem; }
+  :global(html[data-lens="professional"]) .summary { padding-left: 1.25rem; border-left: 2px solid var(--accent); }
+
+  @media (max-width: 62rem) {
+    .sheet, :global(html[data-lens="engineer"]) .sheet { grid-template-columns: minmax(0, 1fr); }
+    :global(html[data-lens="engineer"]) .sheet article { order: 0; }
+    aside { padding-top: 0; max-width: 36rem; }
+  }
+  @media (max-width: 40rem) {
+    .sides { grid-template-columns: 1fr; }
+    .steps li { grid-template-columns: 1fr; gap: 0; }
+  }
+</style>

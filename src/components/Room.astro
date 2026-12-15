@@ -1,0 +1,44 @@
+---
+/** Four walls around whatever is inside. Take them down one at a time. */
+---
+<div class="room" data-room>
+  <i class="top"></i><i class="right"></i><i class="bottom"></i><i class="left"></i>
+  <div class="inside"><slot /></div>
+</div>
+<div class="room-tools needs-js">
+  <button type="button" class="button" data-wall>Take down a wall</button>
+  <p role="status" data-room-says></p>
+</div>
+
+<script>
+  for (const room of document.querySelectorAll<HTMLElement>("[data-room]")) {
+    const tools = room.nextElementSibling!;
+    const button = tools.querySelector<HTMLButtonElement>("[data-wall]")!;
+    const says = tools.querySelector<HTMLElement>("[data-room-says]")!;
+    const walls = [...room.querySelectorAll("i")];
+    const lines = ["", "Three walls. Still a room, arguably.", "Two. A corridor with ambitions.", "One wall. Now it’s just a wall.", "No walls. The space is still here. Where did the room go?"];
+    let down = 0;
+    button.addEventListener("click", () => {
+      down = (down + 1) % 5;
+      walls.forEach((wall, i) => wall.classList.toggle("is-down", [1, 3, 0, 2].indexOf(i) < down));
+      says.textContent = lines[down]!;
+      button.textContent = down === 4 ? "Build it again" : down === 0 ? "Take down a wall" : "Take down another";
+    });
+  }
+</script>
+
+<style>
+  .room { position: relative; padding: clamp(1.75rem, 5vw, 4.5rem); }
+  i { position: absolute; background: var(--paper); opacity: 0.65; transition: transform 900ms var(--ease), opacity 900ms ease; }
+  .top, .bottom { left: 0; right: 0; height: 1px; }
+  .left, .right { top: 0; bottom: 0; width: 1px; }
+  .top { top: 0; } .bottom { bottom: 0; } .left { left: 0; } .right { right: 0; }
+  i:global(.is-down) { opacity: 0; }
+  .top:global(.is-down) { transform: translateY(-3rem); }
+  .bottom:global(.is-down) { transform: translateY(3rem); }
+  .left:global(.is-down) { transform: translateX(-3rem); }
+  .right:global(.is-down) { transform: translateX(3rem); }
+  .room-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; min-height: 2.75rem; margin-top: 1.5rem; }
+  .room-tools .button { font-size: 1rem; }
+  .room-tools p { color: var(--soft); }
+</style>

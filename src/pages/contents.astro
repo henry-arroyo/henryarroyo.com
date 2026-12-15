@@ -1,0 +1,65 @@
+---
+import Layout from "../layouts/Layout.astro";
+import NodeList from "../components/NodeList.astro";
+import { nodes } from "../lib/content.ts";
+import { domainInfo, kindInfo } from "../lib/lenses.ts";
+import { DOMAINS, KINDS } from "../lib/schema.ts";
+
+const groups = KINDS.map((kind) => ({ kind, items: nodes.filter((n) => n.kind === kind) })).filter((g) => g.items.length > 0);
+const order = ["domain", "essay", "question", "experience", "project", "recording", "idea"];
+groups.sort((a, b) => (order.indexOf(a.kind) + 99) % 99 - ((order.indexOf(b.kind) + 99) % 99));
+---
+<Layout title="Index" description="Everything published on henryarroyo.com, in one list.">
+  <div class="page">
+    <h1 class="display">Index</h1>
+    <p class="line">Everything here, in one list.</p>
+    <div class="filters needs-js" role="group" aria-label="Filter by subject">
+      <button type="button" class="button" data-filter="" aria-pressed="true">All</button>
+      {DOMAINS.map((d) => <button type="button" class="button" data-filter={d} aria-pressed="false">{domainInfo[d]}</button>)}
+    </div>
+    <p class="meta needs-js" role="status" data-count></p>
+    {groups.map((g) => (
+      <section data-group>
+        <h2 class="display"><a href={`/${kindInfo[g.kind].section}/`}>{kindInfo[g.kind].many}</a></h2>
+        <NodeList nodes={g.items} />
+      </section>
+    ))}
+  </div>
+</Layout>
+
+<script>
+  import { readProgress } from "../scripts/prefs.ts";
+  const items = [...document.querySelectorAll<HTMLElement>("[data-item]")];
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>("[data-filter]")];
+  const count = document.querySelector<HTMLElement>("[data-count]")!;
+  const seen = new Set(readProgress().discovered);
+  for (const item of items) {
+    if (!seen.has(item.dataset.item!)) continue;
+    item.classList.add("is-seen");
+    const note = document.createElement("span");
+    note.className = "visually-hidden";
+    note.textContent = " (visited)";
+    item.querySelector("b")!.append(note);
+  }
+  const apply = (filter: string) => {
+    for (const item of items) item.hidden = filter !== "" && !item.dataset.domains!.split(" ").includes(filter);
+    for (const group of document.querySelectorAll<HTMLElement>("[data-group]")) group.hidden = !group.querySelector("[data-item]:not([hidden])");
+    for (const button of buttons) button.setAttribute("aria-pressed", String(button.dataset.filter === filter));
+    const visible = items.filter((i) => !i.hidden);
+    const visited = visible.filter((i) => seen.has(i.dataset.item!)).length;
+    count.textContent = `${visible.length} pages${visited ? `, ${visited} visited (filled dots)` : ""}`;
+  };
+  for (const button of buttons) button.addEventListener("click", () => apply(button.dataset.filter!));
+  apply("");
+</script>
+
+<style>
+  h1 { font-size: clamp(2.7rem, 6.2vw, 5.4rem); }
+  .line { margin: 1rem 0 2rem; font-size: 1.25rem; color: var(--soft); }
+  .filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+  .filters .button { font-size: 1rem; }
+  section { margin-top: 3.5rem; }
+  h2 { font-size: 1.9rem; margin-bottom: 0.9rem; }
+  h2 a { text-decoration: none; }
+  h2 a:hover { text-decoration: underline; text-decoration-thickness: 1px; }
+</style>

@@ -1,0 +1,30 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import NodeList from "../../components/NodeList.astro";
+import { nodes } from "../../lib/content.ts";
+import { copy } from "../../lib/copy.ts";
+import { kindInfo } from "../../lib/lenses.ts";
+import type { Kind } from "../../lib/schema.ts";
+
+export function getStaticPaths() {
+  const kinds = [...new Set(nodes.map((n) => n.kind))];
+  return kinds.map((kind) => ({ params: { section: kindInfo[kind].section }, props: { kind } }));
+}
+interface Props { kind: Kind }
+const { kind } = Astro.props;
+const lines: Partial<Record<Kind, string>> = copy.lists;
+---
+<Layout title={kindInfo[kind].many} description={lines[kind] ?? kindInfo[kind].many}>
+  <div class="page" data-reading>
+    <h1 class="display">{kindInfo[kind].many}</h1>
+    <p class="line">{lines[kind]}</p>
+    <NodeList nodes={nodes.filter((n) => n.kind === kind)} />
+    <p class="all"><a href="/contents/">See the whole index</a></p>
+  </div>
+</Layout>
+
+<style>
+  h1 { font-size: clamp(2.7rem, 6.2vw, 5.4rem); }
+  .line { margin: 1rem 0 3rem; font-size: 1.25rem; color: var(--soft); }
+  .all { margin-top: 2.5rem; }
+</style>

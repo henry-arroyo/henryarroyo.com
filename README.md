@@ -1,100 +1,144 @@
-# Portfolio Template
+# henryarroyo.com
 
-https://github.com/shaqdeff/Portfolio-Template/assets/92020713/eed76a82-e59d-440b-a04c-a2dc00a508b7
-
-![portfolio-phone](https://github.com/shaqdeff/Portfolio-Template/assets/92020713/e41ed31c-50e5-40d3-a74f-9c0eb053fe7f)
-![portfolio-phone-3](https://github.com/shaqdeff/Portfolio-Template/assets/92020713/e8c23aa7-ac27-48fc-bf66-50ab00e3a64f)
-
-I created this portfolio to use as my own but ended up doing something else entirely. However, instead of keeping it buried, I decided to put it up here on GitHub as an open-source resource to help individuals to learn, adapt, and create their own portfolios. Feel free to customize and modify the theme and components to suit your personal style and branding preferences.
-
-## License and Attribution
-
-The code in this repository is released under the [MIT](https://github.com/shaqdeff/Portfolio-Template/blob/90213d4887074d1d29434f706afad3d12fa33f5f/MIT.md) License, which grants you the freedom to use, modify, and distribute the template as your own. However, if you choose to use the site's design largely unmodified, kindly credit me as the original designer of the site.
-
-All projects and experiences included in this portfolio are the result of my own efforts and creativity. Please refrain from presenting them as your own.
+Henry Arroyo's personal site: a map of connected subjects, seen through six lenses.
 
 ## Built With
 
-- React.js
-- Three.js
-- Framer Motion
-- TailwindCSS
+- [Astro](https://astro.build) 6, static output
+- TypeScript, plain CSS with custom properties, no UI framework
+- [three.js](https://threejs.org), downloaded only when someone opens the 3D view
+- Node 22's built-in test runner, plus Playwright and axe for browser tests
 
-## Live Demo
+## Run it
 
-- Click [here](https://shaq-portfolio.netlify.app/) to view the live demo.
+Needs Node 22.18 or newer.
 
-## Getting Started
-
-To get started with this portfolio template, follow these simple steps:
-
-### Prerequisites
-
-Make sure you have node `16.0.0` or higher and npm `9.0.0` or higher installed.
-
-### Setup
-
-- With git, clone the code to your machine, or download a ZIP of all the files directly.
-- [Download the ZIP file from this location](https://github.com/shaqdeff/Portfolio-Template/archive/refs/heads/main.zip) or run the following [git](https://git-scm.com/) command to clone the files to your machine:
-
-```
-git clone https://github.com/shaqdeff/Portfolio-Template.git
-```
-
-- Once the files are on your machine, open the **Portfolio-Template** folder in [Visual Studio Code](https://code.visualstudio.com/download).
-
-```
-cd Portfolio-Template && code .
-```
-
-## Install
-
-- After opening the files in Visual Studio Code, open the **VS Code** integrated terminal and run the following commands:
-
-```
+```bash
 npm install
+npm run dev        # http://localhost:4321
+npm run edit       # the same site, with the editor at http://localhost:4330/edit/
+npm run build      # validate content, type-check, build, then inspect dist/
+npm run preview    # serve the production build
+npm test           # graph, game and search logic
+npm run test:e2e   # browser tests against dist/ (build first)
 ```
 
-This will install all the packages and dependencies used in the project.
+The browser tests need Chromium once: `npx playwright install --with-deps chromium`.
 
-## Usage
+## Where things are
 
-- Run the following command to start a local server:
+| Path | What it holds |
+|---|---|
+| `src/content/nodes/*.md` | Every item on the map, one file each |
+| `src/content/edges.json` | Connections, with the reason for each |
+| `src/content/challenges.json` | Six Degrees crossings |
+| `src/content/copy.json` | Text that belongs to a page: About, the front pages, list introductions |
+| `editor/` | The content editor: form, rules, history, upgrades and the live service |
+| `hosting/` | The AWS template, build steps and CloudFront function |
+| `src/lib/` | Schema, graph, game and search logic with no DOM |
+| `src/scripts/` | Browser code: map, lenses, preferences, sky, 3D |
+| `src/components/lenses/` | The front page for each lens |
+| `scripts/` | Content validation, build inspection, star catalogue packing |
 
+## Edit the content
+
+On the live site, go to https://henryarroyo.com/edit/ and sign in.
+
+- **Save** stores a change right away. Visitors don't see it yet.
+- **Publish** makes everything saved public. It takes a minute or two.
+- **Earlier versions** are at the bottom of each form. The last three are kept beside the current one, for every item and page. Bringing one back keeps what it replaces. It also keeps the item's status and any connection made since, so nothing is left stranded.
+
+A change that would break the site is refused with the reason, and nothing is written. There is no delete: set an item to Draft or Private to take it off the site. "I've approved this" is a checklist and is never published. Game crossings, button labels and other small interface text are still part of the code.
+
+`npm run edit` opens the same editor on this computer, at http://localhost:4330/edit/. It changes the files in `src/content/`. **The live site has its own content**, so once that exists, local edits never reach it. Use it to write before the first release, or to try things.
+
+## Add a recording
+
+Upload it to SoundCloud, then choose New, Recording in the editor and paste the track's address. SoundCloud's player loads only when someone presses play.
+
+## Change the structure
+
+The live content outlives any release, so each release fits it to the new code before building:
+
+- New fields, pages and items take their starting text from `src/content/`.
+- If a change leaves existing text without a place, **the release stops and names it**. Add an entry to `editor/upgrades.ts` that moves the text, or retires it to an archive kept with the content. Entries also run over earlier versions, so those can still be brought back.
+- If anything fails, the live site and its content stay as they were.
+
+`npm run release -- --check` tries your code against the live content without changing anything.
+
+## Add a node by hand
+
+Copy an existing file in `src/content/nodes/`. The file name must match `id`.
+
+```yaml
+---
+id: my-idea
+kind: idea            # domain, idea, experience, essay, question, project, experiment, recording
+title: "My idea"
+label: "Short name"   # optional, for the map
+summary: "One real sentence. It appears on the map and in search."
+domains: [technology]
+lenses: [explorer, engineer]
+status: draft         # published, draft or private
+map: { x: 500, y: 350, z: 0.1, side: right }   # x 0–1000, y 0–700, z -1 to 1
+provenance: "Where the facts came from. Never published."
+---
 ```
-npm run dev
+
+Questions also need `view` and `objection`. Only `published` nodes leave the build. Drafts still live in the repository, so keep anything truly private out of it.
+
+## Add a connection by hand
+
+Add an object to `edges.json`. Published nodes need at least one.
+
+```json
+{ "id": "my-link", "from": "my-idea", "to": "technology", "label": "Short name", "relation": "analogy", "explanation": "Why these two belong together, in a sentence or two.", "playable": true, "reading": "my-idea" }
 ```
 
-This will open up the project on a browser on `http://localhost:5173/`
+`relation` is what kind of claim it is: `evidence`, `perspective`, `analogy`, `question` or `speculation`. It sets the line style and the wording.
 
-## Build
+## Add a challenge
 
-- To create a production build:
+Add `{ "id", "from", "to", "moves" }` to `challenges.json`. Breadth-first search checks that it can be solved within `moves` and takes at least two. Unfair ones are skipped with a warning.
 
-```
-npm run build
-```
+## Release
 
-- To preview the site as it will appear once deployed:
+Commit, then:
 
-```
-npm run preview
+```bash
+npm run release
 ```
 
-## Authors
+That sends the last commit to AWS CodeBuild, which combines it with the live content, runs every check and publishes. Only changes to the site itself need this. `npm run content:pull` copies the live content into `src/content/` if you want it here or in git.
 
-👤 **Shaquille Ndunda**
+Once this is set up, **don't upload `dist/` by hand**. It holds the content from this repository, not the live content.
 
-- GitHub: [@shaqdeff](https://github.com/shaqdeff)
-- Twitter: [@shaquillendunda](https://twitter.com/shaquillendunda)
-- LinkedIn: [Shaquille Ndunda](https://www.linkedin.com/in/shaquille-ndunda-b13a95107/)
+## AWS
 
-## Feedback and Contributions
+The editor's services were created on December 14, 2026 as the stack `henryarroyo-site` in us-west-2, from `hosting/stack.yaml`. They work with the bucket and CloudFront distribution that already served the site, so the certificate and DNS stay as they are. Content has its own private bucket because everything in the site's bucket can be read through CloudFront.
 
-If you have any feedback, suggestions, or would like to contribute to this project, your involvement is highly valued. Feel free to open an [issue](../../issues/) or submit a pull request with your ideas and enhancements. Remember, this template is a starting point, and the true magic lies in making it your own. Enjoy the journey of creating a stunning portfolio that represents your unique talents and accomplishments!
+`.env` holds `AWS_PROFILE`, `AWS_REGION`, `CONTENT_BUCKET` and `BUILD_PROJECT`. Git ignores it. Sign in before a release:
 
-Happy coding and showcasing!
+```bash
+aws login --profile henryarroyo-site
+```
 
-## Show your support
+After changing the template:
 
-Give a ⭐️ if you like this project!
+```bash
+aws cloudformation deploy --profile henryarroyo-site --stack-name henryarroyo-site --template-file hosting/stack.yaml --capabilities CAPABILITY_IAM
+```
+
+**Still to do at launch, in this order:**
+
+1. Invite yourself. Cognito emails a temporary password, and the first sign-in sets up an authenticator app. `PEOPLE_POOL` is in the stack's outputs.
+   ```bash
+   aws cognito-idp admin-create-user --profile henryarroyo-site --user-pool-id PEOPLE_POOL --username YOU@EXAMPLE.COM --user-attributes Name=email,Value=YOU@EXAMPLE.COM Name=email_verified,Value=true
+   ```
+2. Attach the CloudFront function `henryarroyo-site-rewrite` to the distribution's default behavior, as a viewer request function. The current site keeps working with it.
+3. Run `npm run release`. This replaces the public site, and the live content starts from `src/content/`.
+4. Change the distribution's custom error responses for 403 and 404 to `/404.html` with status 404.
+
+## Credits
+
+Star positions come from [d3-celestial](https://github.com/ofrohn/d3-celestial) by Olaf Frohn (BSD-3-Clause), derived from the XHIP catalogue. Rebuild `public/sky.bin` with `npm run sky -- path/to/stars.6.json`.

@@ -1,0 +1,27 @@
+---
+/** The live editor. It holds no content until someone signs in, and no public page loads its code. */
+import "../styles/global.css";
+import "../../editor/editor.css";
+
+const { EDIT_API, EDIT_CLIENT_ID, EDIT_LOGIN } = process.env;
+const ready = EDIT_API && EDIT_CLIENT_ID && EDIT_LOGIN;
+---
+<!doctype html>
+<html lang="en" data-lens="explorer" class="js">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Edit henryarroyo.com</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <div id="editor" data-api={ready ? EDIT_API : undefined} data-client-id={ready ? EDIT_CLIENT_ID : undefined} data-login={ready ? EDIT_LOGIN : undefined} data-unset={ready ? undefined : true}>
+      <noscript><p class="gate">The editor needs JavaScript.</p></noscript>
+    </div>
+    <script>
+      import "../../editor/editor.ts";
+    </script>
+  </body>
+</html>

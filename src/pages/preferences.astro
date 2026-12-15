@@ -1,0 +1,107 @@
+---
+import Layout from "../layouts/Layout.astro";
+import LensGlyph from "../components/LensGlyph.astro";
+import { LENSES } from "../lib/schema.ts";
+import { lensInfo } from "../lib/lenses.ts";
+import { nodes } from "../lib/content.ts";
+---
+<Layout title="Preferences" description="Choose how henryarroyo.com looks and behaves on this device." noindex>
+  <div class="page">
+    <h1 class="display">Preferences</h1>
+    <p class="line">Everything on this page is kept on this device and nowhere else. There’s no account, and I can’t see any of it.</p>
+    <noscript><p>These settings need JavaScript. The rest of the site can be read without it.</p></noscript>
+
+    <div class="needs-js">
+      <section>
+        <h2>Lens</h2>
+        <ul class="lenses">
+          {LENSES.map((lens) => (
+            <li><button type="button" data-set-lens={lens} aria-pressed="false"><LensGlyph lens={lens} /><span><b>{lensInfo[lens].name}</b>{lensInfo[lens].line}</span></button></li>
+          ))}
+        </ul>
+      </section>
+      <section>
+        <h2>Motion</h2>
+        <div class="row" role="group" aria-label="Motion">
+          <button type="button" class="button" data-motion-choice="system">Match my device</button>
+          <button type="button" class="button" data-motion-choice="full">Full</button>
+          <button type="button" class="button" data-motion-choice="reduced">Reduced</button>
+        </div>
+      </section>
+      <section>
+        <h2>Sound</h2>
+        <p>Only the Musician lens makes any, and only when you ask it to.</p>
+        <div class="row"><button type="button" class="button" data-sound aria-pressed="false">Sound is off</button></div>
+      </section>
+      <section>
+        <h2>Progress</h2>
+        <p data-progress data-total={nodes.length}></p>
+        <div class="row">
+          <button type="button" class="button" data-reset>Reset progress</button>
+          <button type="button" class="button" data-forget>Forget everything</button>
+        </div>
+        <p class="meta">Reset clears visited pages and game progress. Forget everything also clears your lens, motion and sound choices.</p>
+      </section>
+      <p role="status" class="said" data-said></p>
+    </div>
+  </div>
+</Layout>
+
+<script>
+  import { applyMotion, forgetEverything, readProgress, resetProgress, updateProgress, type Motion } from "../scripts/prefs.ts";
+  import { refreshLens } from "../scripts/lens.ts";
+
+  const $ = <T extends HTMLElement>(q: string) => document.querySelector<T>(q)!;
+  const said = $("[data-said]");
+  const sound = $<HTMLButtonElement>("[data-sound]");
+  const progress = $("[data-progress]");
+  const motions = [...document.querySelectorAll<HTMLButtonElement>("[data-motion-choice]")];
+
+  function show() {
+    const p = readProgress();
+    for (const b of motions) b.setAttribute("aria-pressed", String(b.dataset.motionChoice === p.motion));
+    sound.setAttribute("aria-pressed", String(p.sound));
+    sound.textContent = p.sound ? "Sound is on" : "Sound is off";
+    const crossings = p.solved.length === 1 ? "1 crossing" : `${p.solved.length} crossings`;
+    progress.textContent = `You have visited ${p.discovered.length} of ${progress.dataset.total} pages and solved ${crossings}.`;
+  }
+  const tell = (kept: boolean, text: string) => {
+    said.textContent = kept ? text : `${text} Your browser is blocking storage, so this lasts until you leave the page.`;
+    show();
+  };
+  for (const b of motions) {
+    b.addEventListener("click", () => {
+      const kept = updateProgress({ motion: b.dataset.motionChoice as Motion });
+      applyMotion();
+      tell(kept, "Motion updated.");
+    });
+  }
+  sound.addEventListener("click", () => tell(updateProgress({ sound: !readProgress().sound }), "Sound updated."));
+  $("[data-reset]").addEventListener("click", () => tell(resetProgress(), "Progress reset."));
+  $("[data-forget]").addEventListener("click", () => {
+    forgetEverything();
+    applyMotion();
+    const url = new URL(location.href);
+    url.searchParams.delete("lens");
+    history.replaceState(null, "", url);
+    refreshLens();
+    tell(true, "Forgotten. You’re back to the Explorer lens.");
+  });
+  show();
+</script>
+
+<style>
+  h1 { font-size: clamp(2.7rem, 6.2vw, 5.4rem); }
+  .line { margin: 1rem 0 3rem; font-size: 1.25rem; color: var(--soft); max-width: 36rem; }
+  section { padding: 1.75rem 0 2rem; border-top: 1px solid var(--line); display: grid; gap: 0.75rem; }
+  h2 { font-size: 1.25rem; font-weight: 500; }
+  section p { color: var(--soft); max-width: 40rem; }
+  .row { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .lenses { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 0.6rem; }
+  .lenses button { display: flex; gap: 0.9rem; width: 100%; height: 100%; padding: 0.9rem 1rem; border: 1px solid var(--line); border-radius: 12px; color: var(--soft); line-height: 1.4; }
+  .lenses button:hover { border-color: var(--line-strong); }
+  .lenses b { display: block; font-weight: 500; color: var(--paper); }
+  .lenses button[aria-pressed="true"] { border-color: var(--accent); }
+  .lenses button[aria-pressed="true"] :global(svg) { color: var(--accent); }
+  .said { min-height: 1.6em; color: var(--accent); }
+</style>

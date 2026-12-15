@@ -1,0 +1,110 @@
+---
+import Icon from "../Icon.astro";
+import { nodes, span } from "../../lib/content.ts";
+import { copy, paragraphs } from "../../lib/copy.ts";
+import { LINKEDIN, pathOf } from "../../lib/lenses.ts";
+
+const now = new Date();
+const START = 2006;
+const END = now.getFullYear() + 1;
+const decimal = (value: string) => {
+  const [year, month] = value.split("-").map(Number) as [number, number?];
+  return year + (month ? (month - 1) / 12 : 0);
+};
+const today = now.getFullYear() + now.getMonth() / 12;
+const percent = (year: number) => ((year - START) / (END - START)) * 100;
+
+const roles = nodes
+  .filter((n) => n.kind === "experience" && n.start)
+  .map((n) => ({
+    node: n,
+    parts: (n.steps ?? [{ title: n.title, start: n.start!, end: n.end }]).map((s) => {
+      const from = percent(decimal(s.start));
+      return { title: s.title, from, width: percent(s.end ? decimal(s.end) : today) - from, open: !s.end };
+    }),
+  }));
+const ticks = Array.from({ length: Math.ceil((END - START) / 4) }, (_, i) => START + i * 4);
+---
+<section class="pro" data-view="professional">
+  <div class="lead">
+    <h1 class="display">Henry Arroyo</h1>
+    <div>
+      {paragraphs(copy.professional.intro).map((html) => <p set:html={html} />)}
+      <a class="action" href={LINKEDIN} rel="me noopener"><span>Connect on LinkedIn</span> <Icon name="out" /></a>
+    </div>
+  </div>
+
+  <div class="career">
+    <div class="axis meta" aria-hidden="true">
+      <span class="axis-title">Selected roles, to scale</span>
+      <div>{ticks.map((y) => <span style={`left:${percent(y)}%`}>{y}</span>)}</div>
+    </div>
+    <ol>
+      {roles.map(({ node, parts }) => (
+        <li data-domains={node.domains.join(" ")}>
+          <a href={pathOf(node)}>
+            <span class="who"><b class="display">{node.id === "tessitura" ? "Manager, Core Cloud Services" : node.title}</b><span>{node.organization}</span></span>
+            <span class="track" aria-hidden="true">
+              {parts.map((p) => <i class:list={{ "is-open": p.open }} style={`left:${p.from}%;width:${p.width}%`} title={p.title}></i>)}
+            </span>
+            <span class="years">{span(node)}</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+    <p class="note meta">{copy.professional.note}</p>
+  </div>
+
+  <div class="context">
+    <p class="display">{copy.professional.statement}</p>
+    <ul>
+      {copy.professional.links.map((l, i) => <li data-domains={["leadership music technology", "leadership", "leadership technology"][i]}><a href={l.href}>{l.title}<span>{l.text}</span></a></li>)}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .pro { padding: clamp(2rem, 7vh, 5.5rem) var(--gutter) 4rem; max-width: 100rem; margin-inline: auto; }
+  .lead { display: grid; grid-template-columns: 1.35fr 1fr; gap: 2rem 4rem; align-items: end; }
+  h1 { font-size: clamp(3.5rem, 8.3vw, 8.8rem); line-height: 0.95; margin-left: -0.04em; }
+  .lead p { max-width: 31rem; font-size: 1.25rem; line-height: 1.5; color: var(--soft); }
+  .lead p + p { margin-top: 0.8rem; }
+  .lead .action { margin-top: 0.7rem; font-size: 1.125rem; color: var(--accent); }
+  .lead .action :global(.icon) { width: 0.85em; height: 0.85em; }
+
+  .career { margin-top: clamp(2.5rem, 8vh, 5.5rem); --who: minmax(0, 1.1fr); }
+  .axis, .career a { display: grid; grid-template-columns: var(--who) minmax(0, 2.2fr) 8rem; gap: 2rem; }
+  .axis > div { position: relative; height: 1.5rem; }
+  .axis div span { position: absolute; transform: translateX(-50%); font-variant-numeric: tabular-nums; }
+  .axis div span:first-child { transform: none; }
+  li { border-top: 1px solid var(--line); transition: opacity var(--slow); }
+  .career li:last-child { border-bottom: 1px solid var(--line); }
+  .career a { align-items: center; min-height: 5.2rem; padding-block: 0.8rem; text-decoration: none; }
+  .who b { display: block; font-size: 1.5rem; line-height: 1.2; letter-spacing: -0.012em; }
+  .who span { color: var(--soft); font-size: 1rem; }
+  .track { position: relative; align-self: stretch; min-height: 1.5rem; }
+  .track i { position: absolute; top: 50%; height: 5px; margin-top: -2.5px; background: var(--accent); opacity: 0.6; border-right: 3px solid var(--field); transition: opacity var(--quick), height var(--quick), margin var(--quick); }
+  .track i.is-open { opacity: 1; border: 0; }
+  .track i.is-open::after { content: ""; position: absolute; right: -4px; top: 50%; width: 9px; height: 9px; margin-top: -4.5px; border-radius: 50%; background: var(--accent); }
+  .career a:hover i, .career a:focus-visible i { opacity: 1; height: 9px; margin-top: -4.5px; }
+  .career a:hover b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.15em; text-decoration-color: var(--accent); }
+  .who { min-width: 0; overflow-wrap: anywhere; }
+  .years { text-align: right; color: var(--soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .note { margin-top: 1rem; max-width: 44rem; }
+
+  .context { display: grid; grid-template-columns: 1.35fr 1fr; gap: 2.5rem 4rem; margin-top: clamp(4rem, 14vh, 9rem); }
+  .context > p { font-size: clamp(1.9rem, 3.4vw, 3.2rem); line-height: 1.16; max-width: 19em; }
+  .context a { display: block; padding: 1rem 0; text-decoration: none; font-size: 1.15rem; }
+  .context a span { display: block; color: var(--dim); font-size: 1rem; }
+  .context a:hover { color: var(--accent); }
+  .is-off { opacity: 0.35; }
+
+  @media (max-width: 58rem) {
+    .lead, .context { grid-template-columns: 1fr; }
+    h1 { font-size: clamp(2.9rem, 14.5vw, 7rem); }
+    .axis { grid-template-columns: 1fr; gap: 0.5rem; }
+    .career a { grid-template-columns: minmax(0, 1fr) auto; gap: 0.2rem 1rem; padding-block: 1.1rem; }
+    .track { grid-column: 1 / -1; grid-row: 2; min-height: 1.4rem; }
+    .years { align-self: start; padding-top: 0.25rem; }
+  }
+</style>

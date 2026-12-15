@@ -1,0 +1,53 @@
+---
+/** The map in words, below the fold. Also the route for anyone who would rather read. */
+import { getNode, nodes } from "../../lib/content.ts";
+import { copy } from "../../lib/copy.ts";
+import { STARTS } from "../../lib/graph.ts";
+import { domainInfo, pathOf } from "../../lib/lenses.ts";
+import { DOMAINS } from "../../lib/schema.ts";
+
+const starts = STARTS.map(getNode);
+---
+<section class="words" data-view="explorer" aria-labelledby="words-title">
+  <h2 class="display" id="words-title">{copy.explorer.wordsHeading}</h2>
+  <ul class="subjects">
+    {DOMAINS.map((d) => {
+      const node = getNode(d);
+      const inside = nodes.filter((n) => n.domains.includes(d) && n.kind !== "domain" && n.kind !== "experience").slice(0, 4);
+      return (
+        <li style={`--c:var(--star-${d})`}>
+          <h3><a href={pathOf(node)}>{domainInfo[d]}</a></h3>
+          <p>{node.summary}</p>
+          <p class="inside">{inside.map((n, i) => <>{i > 0 && ", "}<a href={pathOf(n)}>{n.label ?? n.title}</a></>)}</p>
+        </li>
+      );
+    })}
+  </ul>
+  <div class="starts">
+    <h2 class="display">{copy.explorer.startsHeading}</h2>
+    <ul>{starts.map((n) => <li><a href={pathOf(n)}><b class="display">{n.title}</b><span>{n.summary}</span></a></li>)}</ul>
+  </div>
+  <p class="credit meta">The stars behind the map are real: everything visible to the naked eye around Arcturus, which passes almost directly over Maui. <a href="/about/#this-site">How this works</a></p>
+</section>
+
+<style>
+  .words { padding: clamp(3rem, 10vh, 7rem) var(--gutter) 3rem; max-width: 100rem; margin-inline: auto; }
+  h2 { font-size: clamp(2rem, 3.6vw, 3.2rem); }
+  .subjects { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3rem 4rem; margin-top: 3rem; }
+  h3 { display: flex; align-items: center; gap: 0.8rem; font-family: var(--serif); font-size: 1.7rem; font-weight: 360; line-height: 1.2; margin-bottom: 0.4rem; }
+  h3::before { content: ""; width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--c); box-shadow: 0 0 14px var(--c); }
+  h3 a { text-decoration: none; }
+  h3 a:hover { text-decoration: underline; text-decoration-thickness: 1px; }
+  .subjects p { color: var(--soft); max-width: 27rem; }
+  .subjects .inside { margin-top: 0.6rem; font-size: 1rem; color: var(--dim); line-height: 1.75; }
+  .starts { display: grid; grid-template-columns: 1fr 2fr; gap: 2rem 4rem; margin-top: clamp(4rem, 12vh, 8rem); }
+  .starts li { border-top: 1px solid var(--line); }
+  .starts li a { display: grid; grid-template-columns: 1fr 1fr; gap: 0.3rem 2rem; align-items: baseline; padding: 1.2rem 0; text-decoration: none; }
+  .starts b { font-size: 1.6rem; line-height: 1.2; }
+  .starts span { color: var(--soft); }
+  .starts a:hover b { color: var(--star-leadership); }
+  .credit { margin-top: 5rem; max-width: 40rem; }
+  @media (max-width: 70rem) { .subjects { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 58rem) { .starts, .starts li a { grid-template-columns: 1fr; } }
+  @media (max-width: 40rem) { .subjects { grid-template-columns: 1fr; gap: 2.25rem; } }
+</style>

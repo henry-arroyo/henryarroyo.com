@@ -1,0 +1,30 @@
+---
+import { span } from "../lib/content.ts";
+import { domainInfo, pathOf } from "../lib/lenses.ts";
+import type { NodeData } from "../lib/schema.ts";
+interface Props { nodes: NodeData[] }
+---
+<ul class="node-list">
+  {Astro.props.nodes.map((n) => (
+    <li data-item={n.id} data-domains={n.domains.join(" ")} data-lenses={n.lenses.join(" ")} style={`--c:var(--star-${n.domains[0]})`}>
+      <a href={pathOf(n)}>
+        <b>{n.title}{n.organization && n.kind === "experience" && !n.title.includes(n.organization) && <span>, {n.organization}</span>}</b>
+        <span class="text">{n.summary}</span>
+        <span class="meta">{span(n) || n.domains.map((d) => domainInfo[d]).join(", ")}</span>
+      </a>
+    </li>
+  ))}
+</ul>
+
+<style>
+  li { border-top: 1px solid var(--line); }
+  li:last-child { border-bottom: 1px solid var(--line); }
+  a { position: relative; display: grid; grid-template-columns: 1.2fr 1.6fr 13rem; gap: 0.25rem 2rem; align-items: baseline; padding: 0.95rem 0 0.95rem 1.4rem; text-decoration: none; }
+  a::before { content: ""; position: absolute; left: 0; top: 1.5rem; width: 7px; height: 7px; border-radius: 50%; border: 1px solid var(--c); }
+  li:global(.is-seen) a::before { background: var(--c); box-shadow: 0 0 10px var(--c); }
+  b { font-weight: 500; font-size: 1.1rem; }
+  a:hover b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+  .text { color: var(--soft); }
+  .meta { text-align: right; }
+  @media (max-width: 58rem) { a { grid-template-columns: 1fr; } .meta { text-align: left; } }
+</style>

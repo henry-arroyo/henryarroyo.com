@@ -1,0 +1,20 @@
+---
+import Layout from "../layouts/Layout.astro";
+---
+<Layout title="Nothing at this address" description="That page isn’t here." noindex>
+  <div class="page">
+    <h1 class="display">There’s nothing at this address.</h1>
+    <p>Most of the universe is like that. The page may have moved, or the link may have a typo.</p>
+    <ul>
+      <li><a href="/">Go to the map</a></li>
+      <li><a href="/contents/">Look through the index</a></li>
+      <li class="needs-js"><a href="/contents/" data-open-search>Search</a></li>
+    </ul>
+  </div>
+</Layout>
+
+<style>
+  h1 { font-size: clamp(2.8rem, 7.5vw, 6.5rem); max-width: 9em; }
+  p { margin: 1.75rem 0 1.5rem; font-size: 1.25rem; color: var(--soft); max-width: 30rem; }
+  a { display: inline-flex; align-items: center; min-height: 2.75rem; font-size: 1.125rem; }
+</style>

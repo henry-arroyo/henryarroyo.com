@@ -1,0 +1,149 @@
+@import "@fontsource-variable/newsreader/opsz.css";
+@import "@fontsource-variable/newsreader/opsz-italic.css";
+@import "@fontsource-variable/instrument-sans/wdth.css";
+@import "@fontsource/ibm-plex-mono/latin-400.css";
+
+/* Star colours follow the stellar sequence, from hot blue to cool orange.
+   There is no green: no star looks green to the eye. */
+:root {
+  --star-security: #a3bfff;
+  --star-technology: #c6d8ff;
+  --star-the-lab: #f1f2ff;
+  --star-leadership: #ffe0a6;
+  --star-music: #ffbe85;
+  --star-curiosity: #ff9f7c;
+
+  --field: #05060a;
+  --raised: #0d0f15;
+  --paper: #efebe2;
+  --soft: #b9b5ac;
+  --dim: #928e86;
+  --line: rgb(239 235 226 / 0.17);
+  --line-strong: rgb(239 235 226 / 0.38);
+  --accent: var(--star-leadership);
+
+  --serif: "Newsreader Variable", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --sans: "Instrument Sans Variable", "Avenir Next", "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  --display: var(--serif);
+  --display-weight: 340;
+  --display-style: normal;
+  --display-tracking: -0.022em;
+  --display-stretch: 100%;
+  --meta: var(--sans);
+  --measure: 36rem;
+
+  --gutter: clamp(1.25rem, 4.2vw, 4rem);
+  --header: 5.25rem;
+  --ease: cubic-bezier(0.22, 0.7, 0.2, 1);
+  --quick: 180ms;
+  --slow: 700ms;
+}
+
+html[data-lens="professional"] { --field: #090807; --raised: #12100d; --accent: #e9c27a; --display-weight: 380; }
+html[data-lens="engineer"] {
+  --field: #04080d; --raised: #0a1119; --accent: #9cc4ff;
+  --line: rgb(156 196 255 / 0.2); --line-strong: rgb(156 196 255 / 0.45);
+  --display: var(--sans); --display-weight: 480; --display-tracking: -0.028em; --display-stretch: 88%;
+  --meta: var(--mono);
+}
+html[data-lens="musician"] { --field: #0b0605; --raised: #160d0a; --accent: #ffb06e; --display-style: italic; --display-weight: 330; }
+html[data-lens="thinker"] { --field: #020203; --raised: #0c0c0e; --accent: #efebe2; --display-weight: 260; --display-tracking: -0.03em; --measure: 32rem; }
+html[data-lens="performer"] { --field: #070509; --raised: #130f17; --accent: #ff9f7c; --display: var(--sans); --display-weight: 560; --display-tracking: -0.035em; --display-stretch: 78%; }
+
+html[data-motion="reduced"] { --quick: 0ms; --slow: 0ms; }
+html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-motion="reduced"] *::after {
+  animation: none !important; transition: none !important; scroll-behavior: auto !important;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--field); color: var(--paper); color-scheme: dark; -webkit-text-size-adjust: 100%; scrollbar-color: #3b3a3a transparent; }
+body {
+  margin: 0; min-height: 100svh; display: flex; flex-direction: column;
+  font: 400 1.0625rem/1.6 var(--sans); font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility;
+}
+main { flex: 1; position: relative; }
+h1, h2, h3, p, ul, ol, dl, dd, figure, blockquote { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+h1, h2, h3 { font-weight: inherit; text-wrap: balance; overflow-wrap: break-word; }
+p { text-wrap: pretty; }
+a { color: inherit; text-decoration-color: var(--line-strong); text-underline-offset: 0.22em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-color: currentColor; }
+button, input { font: inherit; color: inherit; letter-spacing: inherit; }
+button { background: none; border: 0; padding: 0; text-align: left; cursor: pointer; touch-action: manipulation; }
+svg { display: block; }
+[hidden] { display: none !important; }
+::selection { background: var(--accent); color: var(--field); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 2px; }
+:focus:not(:focus-visible) { outline: none; }
+
+.display {
+  font-family: var(--display); font-weight: var(--display-weight); font-style: var(--display-style);
+  letter-spacing: var(--display-tracking); font-stretch: var(--display-stretch); line-height: 1.04;
+}
+.meta { font-family: var(--meta); font-size: 0.875rem; line-height: 1.45; color: var(--dim); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: absolute; left: var(--gutter); top: 0.5rem; z-index: 50; padding: 0.6rem 1rem; background: var(--paper); color: var(--field); transform: translateY(-200%); }
+.skip:focus { transform: none; }
+.icon { width: 1em; height: 1em; flex: none; }
+
+/* A quiet text action with a full-height touch target. */
+.action {
+  display: inline-flex; align-items: center; gap: 0.55em; min-height: 2.75rem;
+  text-decoration: none; color: var(--paper);
+}
+.action > span { border-bottom: 1px solid var(--line-strong); transition: border-color var(--quick); }
+.action:hover > span { border-color: currentColor; }
+.action .icon { transition: transform 260ms var(--ease); }
+.action:hover .icon { transform: translateX(3px); }
+
+.button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5em; min-height: 2.75rem; padding: 0.4rem 1.1rem;
+  border: 1px solid var(--line-strong); border-radius: 999px; text-decoration: none; background: transparent;
+  transition: background var(--quick), border-color var(--quick), color var(--quick);
+}
+.button:hover { border-color: var(--paper); }
+.button[aria-pressed="true"], .button.is-primary { background: var(--paper); border-color: var(--paper); color: var(--field); }
+.button:disabled { opacity: 0.4; cursor: default; border-color: var(--line); }
+
+/* One document holds every lens. CSS decides which one is on stage. */
+[data-view] { display: none; }
+html[data-lens="explorer"] [data-view~="explorer"],
+html[data-lens="professional"] [data-view~="professional"],
+html[data-lens="engineer"] [data-view~="engineer"],
+html[data-lens="musician"] [data-view~="musician"],
+html[data-lens="thinker"] [data-view~="thinker"],
+html[data-lens="performer"] [data-view~="performer"] { display: revert; }
+
+html:not(.js) .needs-js { display: none !important; }
+
+#sky { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; opacity: 0; transition: opacity 1.6s ease; }
+#sky.is-lit { opacity: 1; }
+/* Away from the map the sky keeps to its corner, so no star ever looks like dust on the text. */
+#sky { mask-image: radial-gradient(ellipse 46rem 24rem at 100% 0, #000 30%, transparent 100%); }
+html[data-lens="explorer"] body:has([data-stage]) #sky { mask-image: none; }
+html[data-lens="thinker"] body:has([data-stage]) #sky { mask-image: linear-gradient(to right, transparent 60%, #000 85%); }
+html[data-lens="explorer"] body:has(.has-selection) #sky,
+html[data-lens="performer"] body:has([data-stage]) #sky { mask-image: linear-gradient(to right, rgb(0 0 0 / 0.12) 30%, #000 46%); }
+
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 260ms; }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
+
+.page { width: 100%; max-width: 78rem; margin-inline: auto; padding: clamp(2.5rem, 7vw, 6rem) var(--gutter) 7rem; }
+
+.prose { max-width: var(--measure); font-size: 1.1875rem; line-height: 1.66; }
+.prose > * + * { margin-top: 1.15em; }
+.prose h2 {
+  margin-top: 2.2em; font-family: var(--display); font-weight: calc(var(--display-weight) + 60); font-style: var(--display-style);
+  font-stretch: var(--display-stretch); font-size: 1.65rem; line-height: 1.2; letter-spacing: -0.012em;
+}
+.prose h2 + * { margin-top: 0.6em; }
+.prose ul { padding-left: 1.1em; list-style: disc; }
+
+@media print {
+  html { background: #fff; color: #000; --paper: #000; --soft: #222; --dim: #444; --line: #bbb; }
+  #sky, .site-header, .site-footer, .shared-lens { display: none !important; }
+}

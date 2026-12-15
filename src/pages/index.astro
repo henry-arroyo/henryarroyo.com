@@ -1,0 +1,29 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Stage from "../components/Stage.astro";
+import ExplorerWords from "../components/lenses/ExplorerWords.astro";
+import Professional from "../components/lenses/Professional.astro";
+import Engineer from "../components/lenses/Engineer.astro";
+import Musician from "../components/lenses/Musician.astro";
+import Thinker from "../components/lenses/Thinker.astro";
+---
+<Layout title="Henry Arroyo" description="Exploring the connections between technology, leadership, music, and human curiosity.">
+  <aside class="carried" data-carried aria-label="Carried over from the map" hidden></aside>
+  <Stage />
+  <ExplorerWords />
+  <Professional />
+  <Engineer />
+  <Musician />
+  <Thinker />
+</Layout>
+
+<script>
+  import "../scripts/landing.ts";
+</script>
+
+<style is:global>
+  .carried { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 2rem; margin: 0 var(--gutter); padding: 0.6rem 0; border-block: 1px solid var(--line); }
+  .carried p { color: var(--accent); }
+  .carried ul { display: flex; flex-wrap: wrap; gap: 0 1.5rem; flex: 1; }
+  .carried li a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+</style>

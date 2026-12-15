@@ -1,0 +1,197 @@
+---
+import Icon from "../Icon.astro";
+import Quorum from "../Quorum.astro";
+import { nodes } from "../../lib/content.ts";
+import { copy } from "../../lib/copy.ts";
+import { kindInfo, pathOf } from "../../lib/lenses.ts";
+
+const { steps } = copy.engineer;
+/** Facts come from the Little Cities story. `needs` lists what each step depends on. */
+const columns = [
+  { title: "Problem", items: [{ id: "doom", ...steps.doom, needs: [] }] },
+  { title: "Constraints", items: [
+    { id: "wrong", ...steps.wrong, needs: ["doom"] },
+    { id: "memory", ...steps.memory, needs: ["doom"] },
+    { id: "virtual", ...steps.virtual, needs: ["memory"] },
+  ] },
+  { title: "Experiments", items: [
+    { id: "soft", ...steps.soft, needs: ["wrong"] },
+    { id: "floppies", ...steps.floppies, needs: ["wrong"] },
+    { id: "ram", ...steps.ram, needs: ["memory", "virtual"] },
+  ] },
+  { title: "Outcome", items: [{ id: "runs", ...steps.runs, needs: ["soft", "floppies", "ram"] }] },
+];
+const notes = nodes.filter((n) => n.lenses.includes("engineer") && n.kind !== "domain" && n.kind !== "experience");
+---
+<section class="eng" data-view="engineer">
+  <header>
+    <h1 class="display">{copy.engineer.heading}</h1>
+    <p>{copy.engineer.intro}</p>
+  </header>
+
+  <div class="diagram" data-diagram>
+    <svg aria-hidden="true"></svg>
+    {columns.map((c, i) => (
+      <section>
+        <h2 class="meta">{i + 1}. {c.title}</h2>
+        <ul>
+          {c.items.map((item) => (
+            <li><button type="button" data-step={item.id} data-needs={item.needs.join(" ")} aria-pressed="false"><b>{item.name}</b><span>{item.text}</span></button></li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+  <div class="readout">
+    <p role="status" data-readout class="meta needs-js">Nothing selected</p>
+    <button type="button" class="button needs-js" data-walk>Walk it through</button>
+    <a class="action" href="/stories/little-cities/"><span>Read Little Cities</span> <Icon name="arrow" /></a>
+  </div>
+
+  <div class="cluster">
+    <div>
+      <h2 class="display">{copy.engineer.clusterHeading}</h2>
+      <p>{copy.engineer.clusterText}</p>
+      <a class="action" href="/lab/homelab/"><span>About the lab</span> <Icon name="arrow" /></a>
+    </div>
+    <Quorum />
+  </div>
+
+  <div class="notes">
+    <h2 class="display">{copy.engineer.notesHeading}</h2>
+    <table>
+      <thead class="visually-hidden"><tr><th>Title</th><th>Kind</th><th>Summary</th></tr></thead>
+      <tbody>
+        {notes.map((n) => (
+          <tr data-domains={n.domains.join(" ")}>
+            <th scope="row"><a href={pathOf(n)}>{n.title}</a></th>
+            <td class="meta">{kindInfo[n.kind].one}</td>
+            <td>{n.summary}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<script>
+  const diagram = document.querySelector<HTMLElement>("[data-diagram]")!;
+  const svg = diagram.querySelector("svg")!;
+  const readout = document.querySelector<HTMLElement>("[data-readout]")!;
+  const walk = document.querySelector<HTMLButtonElement>("[data-walk]")!;
+  const steps = new Map([...diagram.querySelectorAll<HTMLButtonElement>("[data-step]")].map((b) => [b.dataset.step!, b]));
+  const needs = (id: string) => steps.get(id)!.dataset.needs!.split(" ").filter(Boolean);
+  const name = (id: string) => steps.get(id)!.querySelector("b")!.textContent!;
+  const wires = [...steps.keys()].flatMap((to) => needs(to).map((from) => {
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    svg.append(path);
+    return { from, to, path };
+  }));
+
+  const before = (id: string): string[] => needs(id).flatMap((n) => [n, ...before(n)]);
+  const after = (id: string): string[] => wires.filter((w) => w.from === id).flatMap((w) => [w.to, ...after(w.to)]);
+  const list = (ids: string[]) => ids.map(name).join(", ").toLowerCase();
+
+  function layout() {
+    const box = diagram.getBoundingClientRect();
+    if (box.width === 0) return;
+    for (const { from, to, path } of wires) {
+      const a = steps.get(from)!.getBoundingClientRect();
+      const b = steps.get(to)!.getBoundingClientRect();
+      const [ay, by] = [a.top + a.height / 2 - box.top, b.top + b.height / 2 - box.top];
+      if (b.left > a.right) {
+        const [x1, x2] = [a.right - box.left, b.left - box.left];
+        const mid = x2 - 22;
+        path.setAttribute("d", `M${x1} ${ay}H${mid}V${by}H${x2}`);
+      } else {
+        // Same column, or stacked on a phone: route along the left edge.
+        const gap = Math.abs(a.left - b.left) < 4 && b.top - a.bottom < 60 ? 0 : 14;
+        const x = a.left - box.left;
+        path.setAttribute("d", gap === 0 ? `M${x + 24} ${a.bottom - box.top}V${b.top - box.top}` : `M${x} ${ay}H${x - gap}V${by}H${x}`);
+      }
+    }
+  }
+
+  function choose(id: string | null) {
+    const lit = new Set(id ? [id, ...before(id), ...after(id)] : []);
+    diagram.classList.toggle("is-tracing", id !== null);
+    for (const [key, button] of steps) {
+      button.setAttribute("aria-pressed", String(key === id));
+      button.classList.toggle("is-lit", lit.has(key));
+    }
+    for (const { from, to, path } of wires) path.classList.toggle("is-lit", lit.has(from) && lit.has(to));
+    if (!id) {
+      readout.textContent = "Nothing selected";
+      return;
+    }
+    const up = needs(id);
+    const down = wires.filter((w) => w.from === id).map((w) => w.to);
+    readout.textContent = `${name(id)}. ${up.length ? `Follows from ${list(up)}.` : "The starting point."} ${down.length ? `Leads to ${list(down)}.` : "The end of the line."}`;
+  }
+
+  const order = ["doom", "wrong", "soft", "floppies", "memory", "virtual", "ram", "runs"];
+  let at = -1;
+  for (const [id, button] of steps) {
+    button.addEventListener("click", () => {
+      const again = button.getAttribute("aria-pressed") === "true";
+      at = again ? -1 : order.indexOf(id);
+      walk.textContent = again ? "Walk it through" : at === order.length - 1 ? "Start again" : "Next step";
+      choose(again ? null : id);
+    });
+  }
+  walk.addEventListener("click", () => {
+    at = (at + 1) % order.length;
+    choose(order[at]!);
+    walk.textContent = at === order.length - 1 ? "Start again" : "Next step";
+  });
+  new ResizeObserver(layout).observe(diagram);
+  document.fonts.ready.then(layout);
+</script>
+
+<style>
+  .eng { padding: clamp(2rem, 6vh, 4.5rem) var(--gutter) 4rem; max-width: 100rem; margin-inline: auto; }
+  header { display: grid; grid-template-columns: 1.25fr 1fr; gap: 1.5rem 4rem; align-items: end; }
+  h1 { font-size: clamp(2.6rem, 5.4vw, 5.2rem); line-height: 1; max-width: 12em; }
+  header p, .cluster p { color: var(--soft); font-size: 1.15rem; max-width: 34rem; }
+
+  .diagram { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4rem; margin-top: 3.5rem; }
+  .diagram > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .diagram :global(path) { fill: none; stroke: var(--line-strong); stroke-width: 1.25; transition: stroke 240ms, opacity 240ms; }
+  .diagram.is-tracing :global(path) { opacity: 0.35; }
+  .diagram.is-tracing :global(path.is-lit) { opacity: 1; stroke: var(--accent); stroke-width: 2; }
+  .diagram section { position: relative; display: flex; flex-direction: column; }
+  .diagram h2 { margin-bottom: 1.2rem; color: var(--accent); }
+  .diagram ul { flex: 1; display: flex; flex-direction: column; justify-content: space-around; gap: 1.75rem; }
+  .diagram button { position: relative; width: 100%; padding: 0.95rem 1.1rem 1.05rem; background: var(--field); border: 1px solid var(--line-strong); border-radius: 4px; transition: border-color 200ms, opacity 200ms, background 200ms; }
+  .diagram button:hover { border-color: var(--accent); }
+  .diagram b { display: block; font-weight: 550; line-height: 1.3; margin-bottom: 0.2rem; }
+  .diagram button span { font-size: 0.98rem; line-height: 1.4; color: var(--soft); }
+  .is-tracing button:not(.is-lit) { opacity: 0.45; }
+  .diagram button.is-lit { border-color: var(--accent); }
+  .diagram button[aria-pressed="true"] { background: var(--accent); color: var(--field); }
+  .diagram button[aria-pressed="true"] span { color: var(--field); }
+  .readout { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.75rem; margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+  .readout p { flex: 1 1 24rem; font-size: 0.95rem; color: var(--soft); min-height: 1.45em; }
+
+  .cluster { display: grid; grid-template-columns: 1fr 1.5fr; gap: 2.5rem 4rem; align-items: center; margin-top: clamp(4rem, 13vh, 8rem); }
+  .cluster h2, .notes h2 { font-size: clamp(1.9rem, 3vw, 2.8rem); margin-bottom: 0.8rem; }
+  .cluster .action { margin-top: 0.6rem; }
+
+  .notes { margin-top: clamp(4rem, 13vh, 8rem); }
+  table { width: 100%; border-collapse: collapse; text-align: left; margin-top: 1.25rem; }
+  tr { border-top: 1px solid var(--line); transition: opacity var(--slow); }
+  th, td { padding: 0.95rem 2rem 0.95rem 0; vertical-align: baseline; font-weight: 500; }
+  th { white-space: nowrap; }
+  td { font-weight: 400; color: var(--soft); }
+  td.meta { white-space: nowrap; }
+  .is-off { opacity: 0.35; }
+
+  @media (max-width: 62rem) {
+    header, .cluster { grid-template-columns: 1fr; }
+    .diagram { grid-template-columns: 1fr; gap: 1.75rem; margin-top: 2.5rem; padding-left: 1rem; }
+    .diagram ul { gap: 0.8rem; }
+    .diagram h2 { position: relative; z-index: 1; width: max-content; margin-bottom: 0.6rem; padding-right: 0.5rem; background: var(--field); }
+    table, tbody, tr, th, td { display: block; padding: 0; white-space: normal; }
+    tr { padding: 0.9rem 0; }
+  }
+</style>

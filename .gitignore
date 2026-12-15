@@ -2,3 +2,10 @@ node_modules
 .env
 *.local
 .claude
+.astro
+test-results
+playwright-report
+previews
+HenryArroyo-Build.md
+*.private.md
+.lambda

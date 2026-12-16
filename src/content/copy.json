@@ -1,22 +1,22 @@
 {
   "about": {
-    "reviewed": false,
+    "reviewed": true,
     "heading": "I run technology for a living and play trombone because I like it.",
-    "body": "I’m chief information officer at [Maui County Federal Credit Union](/work/maui-county-fcu/) and principal trombonist with the [Maui Pops Orchestra](/work/maui-pops/). I live on Maui.\n\nBoth halves started early. I joined the school band at ten and was exploring programming, IRC and Linux at sixteen. I played in Fresno, then spent 2006 to 2010 as a music director with [Carnival Cruise Line](/work/carnival/). After that came infrastructure consulting, an [arts center](/work/maui-arts-cultural-center/), and eight years in hosting and cloud services at [Tessitura](/work/tessitura/).\n\nThe two kept turning out to be related. Musicians and servers both have to agree on what time it is. Leading either one goes better if you listen first.\n\nI also keep a few [questions](/questions/) that have nothing to do with work, or at least I haven’t found the connection yet.",
+    "body": "I’m Chief Information Officer at [Maui County Federal Credit Union](/work/maui-county-fcu/) and Principal Trombonist with the [Maui Pops Orchestra](/work/maui-pops/). I live on Maui.\n\nBoth halves started early. I joined the school band at ten and was exploring programming, IRC and Linux at sixteen. I played in Fresno, then spent 2006 to 2010 as a music director with [Carnival Cruise Line](/work/carnival/). After that came infrastructure consulting, an [arts center](/work/maui-arts-cultural-center/), and eight years in hosting and cloud services at [Tessitura](/work/tessitura/).\n\nThe two kept turning out to be related. Musicians and servers both have to agree on what time it is. Leading either one goes better if you listen first.\n\nI also keep a few [questions](/questions/) that have nothing to do with work, or at least I haven’t found the connection yet.",
     "siteHeading": "About this site",
     "siteBody": "The front page is a map. Stars are subjects, ideas, roles and stories, and a brighter star has more connections. Lines say why two things belong together. Their style tells you whether that’s a fact, an analogy or an open question.\n\nYou can look at all of it through six lenses, from the menu at the top. The content stays the same. What gets emphasized changes.\n\nThe background sky is real. It shows the stars visible to the naked eye around Arcturus, whose path passes almost directly over Maui. Star colors follow real ones too, from hot blue to cool orange, which is why none of them are green.\n\nThere are no accounts, no analytics and no tracking of my own. Recordings play through SoundCloud, which loads only when you press play and has its own cookies. Your lens and game progress stay on your device. You can see or erase them in [preferences](/preferences/)."
   },
   "explorer": {
-    "reviewed": false,
+    "reviewed": true,
     "intro": "Exploring the connections between technology, leadership, music, and human curiosity.",
-    "wordsHeading": "The same map, in words",
+    "wordsHeading": "The same map in words",
     "startsHeading": "Good places to begin"
   },
   "professional": {
-    "reviewed": false,
-    "intro": "I’m chief information officer at Maui County Federal Credit Union. Before that I spent eight years in hosting and cloud services at Tessitura.\n\nI also play principal trombone with the Maui Pops Orchestra.",
-    "note": "Tessitura is drawn in three parts: senior system administrator, senior systems engineer, then manager. Consulting ran alongside everything else.",
-    "statement": "I learned leadership from two positions: in front of the band, and in the section watching somebody else do it.",
+    "reviewed": true,
+    "intro": "I’m Chief Information Officer at Maui County Federal Credit Union. Before that I spent eight years in hosting and cloud services at Tessitura.\n\nI also play Principal Trombone with the Maui Pops Orchestra.",
+    "note": "Tessitura is drawn in three parts: Senior System Administrator, Senior Systems Engineer, then Manager. Consulting ran alongside everything else.",
+    "statement": "I learned leadership from two positions: as bandleader and side man, under both amazing and mediocre leaders",
     "links": [
       {
         "href": "/stories/both-sides-of-the-curtain/",
@@ -36,17 +36,17 @@
     ]
   },
   "engineer": {
-    "reviewed": false,
+    "reviewed": true,
     "heading": "Trace a problem back to its causes",
-    "intro": "One of my first: getting Doom onto a Mac that had no business running it. Pick any step to see what it depends on and what depends on it.",
+    "intro": "One of my first: getting Doom onto a Mac (Performa 6118CD) that had no business running it. Pick any step to see what it depends on and what depends on it.",
     "steps": {
       "doom": {
         "name": "Run Doom on a Macintosh",
-        "text": "The game was written for PCs."
+        "text": "The game was written for MS-DOS on Windows 3.11."
       },
       "wrong": {
         "name": "Wrong kind of computer",
-        "text": "The Mac can’t run PC software by itself."
+        "text": "The Mac wasn't able to run PC software. RISC processors couldn't run x86 instructions."
       },
       "memory": {
         "name": "Not enough memory",
@@ -54,7 +54,7 @@
       },
       "virtual": {
         "name": "Slow virtual memory",
-        "text": "The disk stands in for RAM, badly."
+        "text": "The disk stands in for RAM, badly. A snail pretending to be a race car."
       },
       "soft": {
         "name": "SoftWindows",
@@ -70,7 +70,7 @@
       },
       "runs": {
         "name": "It runs",
-        "text": "Painfully slowly. Still counts."
+        "text": "Got it to run, but it was so. Painfully. Slooooow."
       }
     },
     "clusterHeading": "Why three nodes?",
@@ -78,50 +78,50 @@
     "notesHeading": "Technical notes"
   },
   "musician": {
-    "reviewed": false,
+    "reviewed": true,
     "heading": "From the school band to the principal chair",
     "intro": "A trombone has seven positions. So, it turns out, does this story. Move the slide.",
     "stops": [
       {
-        "when": "Age ten",
+        "when": "Age 10",
         "title": "School band",
-        "text": "Where it starts for a lot of people. I kept going.",
+        "text": "Started out trying to have a legitimate reason to be excused from P.E. but it turned out to be a lifelong passion",
         "href": "/stories/both-sides-of-the-curtain/"
       },
       {
         "when": "Sixteen",
         "title": "Band, and also Linux",
-        "text": "I was exploring programming, IRC and Linux by now. The music carried on alongside.",
+        "text": "I was exploring programming, IRC, and Linux by now. Music was always ever-present.",
         "href": "/stories/both-sides-of-the-curtain/"
       },
       {
-        "when": "College",
-        "title": "Fresno City College",
-        "text": "Out of school band and into college, with the music coming along.",
+        "when": "Early 20s",
+        "title": "Junior College Years",
+        "text": "Out of school band and into college, with a focus on music",
         "href": "/stories/both-sides-of-the-curtain/"
       },
       {
         "when": "Fresno",
         "title": "Gigs around town",
-        "text": "Playing for audiences who hadn’t been required to attend.",
+        "text": "I finally got off the page and onto the stage. These were the years I learned how to improvise and perform regularly in front of paying audiences.",
         "href": "/stories/both-sides-of-the-curtain/"
       },
       {
         "when": "2006 – 2010",
-        "title": "Music director at sea",
-        "text": "Carnival Cruise Line. More than 25 musicians, plus shows, rehearsals, onboarding and evaluations.",
+        "title": "Music Director at sea",
+        "text": "The Carnival years. In charge of more than 25 musicians, plus show running, rehearsals, evaluations, and boat drill. I wonder how many Welcome Aboard shows I've played. Dodging cones left and right.",
         "href": "/work/carnival/"
       },
       {
         "when": "2013 – 2018",
         "title": "Working near the stage",
-        "text": "Managing information technology at the Maui Arts & Cultural Center, and still playing.",
+        "text": "Managing information technology at the Maui Arts & Cultural Center, I was music-adjacent, working where I also performed many, many times. Being able to support the technology that made music possible.",
         "href": "/work/maui-arts-cultural-center/"
       },
       {
         "when": "Now",
-        "title": "Principal trombone",
-        "text": "The Maui Pops Orchestra. Technology pays the bills, so I get to play because I want to.",
+        "title": "Principal Trombone",
+        "text": "The Maui Pops Orchestra. Technology is what I do to earn a living, but I also get to play music when and where I choose.",
         "href": "/work/maui-pops/"
       }
     ],

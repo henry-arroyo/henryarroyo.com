@@ -1,0 +1,351 @@
+{
+  "copy:about": [
+    {
+      "at": "2026-12-15T08:51:33.908Z",
+      "value": {
+        "reviewed": false,
+        "heading": "I run technology for a living and play trombone because I like it.",
+        "body": "I’m chief information officer at [Maui County Federal Credit Union](/work/maui-county-fcu/) and principal trombonist with the [Maui Pops Orchestra](/work/maui-pops/). I live on Maui.\n\nBoth halves started early. I joined the school band at ten and was exploring programming, IRC and Linux at sixteen. I played in Fresno, then spent 2006 to 2010 as a music director with [Carnival Cruise Line](/work/carnival/). After that came infrastructure consulting, an [arts center](/work/maui-arts-cultural-center/), and eight years in hosting and cloud services at [Tessitura](/work/tessitura/).\n\nThe two kept turning out to be related. Musicians and servers both have to agree on what time it is. Leading either one goes better if you listen first.\n\nI also keep a few [questions](/questions/) that have nothing to do with work, or at least I haven’t found the connection yet.",
+        "siteHeading": "About this site",
+        "siteBody": "The front page is a map. Stars are subjects, ideas, roles and stories, and a brighter star has more connections. Lines say why two things belong together. Their style tells you whether that’s a fact, an analogy or an open question.\n\nYou can look at all of it through six lenses, from the menu at the top. The content stays the same. What gets emphasized changes.\n\nThe background sky is real. It shows the stars visible to the naked eye around Arcturus, whose path passes almost directly over Maui. Star colors follow real ones too, from hot blue to cool orange, which is why none of them are green.\n\nThere are no accounts, no analytics and no tracking of my own. Recordings play through SoundCloud, which loads only when you press play and has its own cookies. Your lens and game progress stay on your device. You can see or erase them in [preferences](/preferences/)."
+      }
+    }
+  ],
+  "copy:explorer": [
+    {
+      "at": "2026-12-15T08:52:04.256Z",
+      "value": {
+        "reviewed": false,
+        "intro": "Exploring the connections between technology, leadership, music, and human curiosity.",
+        "wordsHeading": "The same map, in words",
+        "startsHeading": "Good places to begin"
+      }
+    }
+  ],
+  "copy:professional": [
+    {
+      "at": "2026-12-15T08:54:17.988Z",
+      "value": {
+        "reviewed": false,
+        "intro": "I’m chief information officer at Maui County Federal Credit Union. Before that I spent eight years in hosting and cloud services at Tessitura.\n\nI also play principal trombone with the Maui Pops Orchestra.",
+        "note": "Tessitura is drawn in three parts: senior system administrator, senior systems engineer, then manager. Consulting ran alongside everything else.",
+        "statement": "I learned leadership from two positions: in front of the band, and in the section watching somebody else do it.",
+        "links": [
+          {
+            "href": "/stories/both-sides-of-the-curtain/",
+            "title": "Both Sides of the Curtain",
+            "text": "Music and technology, in parallel"
+          },
+          {
+            "href": "/subjects/leadership/",
+            "title": "Leadership",
+            "text": "Directing musicians and leading technical teams"
+          },
+          {
+            "href": "/ideas/coordination/",
+            "title": "Coordination",
+            "text": "How separate parts manage to act together"
+          }
+        ]
+      }
+    }
+  ],
+  "copy:engineer": [
+    {
+      "at": "2026-12-15T09:00:06.651Z",
+      "value": {
+        "reviewed": false,
+        "heading": "Trace a problem back to its causes",
+        "intro": "One of my first: getting Doom onto a Mac that had no business running it. Pick any step to see what it depends on and what depends on it.",
+        "steps": {
+          "doom": {
+            "name": "Run Doom on a Macintosh",
+            "text": "The game was written for PCs."
+          },
+          "wrong": {
+            "name": "Wrong kind of computer",
+            "text": "The Mac can’t run PC software by itself."
+          },
+          "memory": {
+            "name": "Not enough memory",
+            "text": "Every program wants more than there is."
+          },
+          "virtual": {
+            "name": "Slow virtual memory",
+            "text": "The disk stands in for RAM, badly."
+          },
+          "soft": {
+            "name": "SoftWindows",
+            "text": "A PC, imitated in software."
+          },
+          "floppies": {
+            "name": "Many floppy disks",
+            "text": "How everything got onto the machine."
+          },
+          "ram": {
+            "name": "A RAM upgrade",
+            "text": "More real memory, less pretending."
+          },
+          "runs": {
+            "name": "It runs",
+            "text": "Painfully slowly. Still counts."
+          }
+        },
+        "clusterHeading": "Why three nodes?",
+        "clusterText": "I run a three-node Proxmox cluster at home. Two machines can disagree. Three can vote. Turn some off and see when it gives up.",
+        "notesHeading": "Technical notes"
+      }
+    }
+  ],
+  "copy:musician": [
+    {
+      "at": "2026-12-15T09:13:04.789Z",
+      "value": {
+        "reviewed": true,
+        "heading": "From the school band to the principal chair",
+        "intro": "A trombone has seven positions. So, it turns out, does this story. Move the slide.",
+        "stops": [
+          {
+            "when": "Age 10",
+            "title": "School band",
+            "text": "Started out trying to have a legitmate reason to be excused from P.E. but it turned out to be a lifelong passion",
+            "href": "/stories/both-sides-of-the-curtain/"
+          },
+          {
+            "when": "Sixteen",
+            "title": "Band, and also Linux",
+            "text": "I was exploring programming, IRC, and Linux by now. Music was always ever-present.",
+            "href": "/stories/both-sides-of-the-curtain/"
+          },
+          {
+            "when": "Early 20s",
+            "title": "Junior College Years",
+            "text": "Out of school band and into college, with a focus on music",
+            "href": "/stories/both-sides-of-the-curtain/"
+          },
+          {
+            "when": "Fresno",
+            "title": "Gigs around town",
+            "text": "I finally got off the page and onto the stage. These were the years I learned how to improvise and perform regularly in front of paying audiences.",
+            "href": "/stories/both-sides-of-the-curtain/"
+          },
+          {
+            "when": "2006 – 2010",
+            "title": "Music Director at sea",
+            "text": "The Carnival years. In charge of more than 25 musicians, plus show running, rehearsals, evaluations, and boat drill. I wonder how many Welcome Aboard shows I've played. Dodging cones left and right.",
+            "href": "/work/carnival/"
+          },
+          {
+            "when": "2013 – 2018",
+            "title": "Working near the stage",
+            "text": "Managing information technology at the Maui Arts & Cultural Center, and still playing.",
+            "href": "/work/maui-arts-cultural-center/"
+          },
+          {
+            "when": "Now",
+            "title": "Principal Trombone",
+            "text": "The Maui Pops Orchestra. Technology is what I do to earn a living, but I also get to play music when and where I choose.",
+            "href": "/work/maui-pops/"
+          }
+        ],
+        "recordingsHeading": "Some of it, recorded",
+        "recordingsText": "Covers, a transcription and a solo.",
+        "harmonicsHeading": "One slide position, many notes",
+        "harmonicsText": "Hold the slide still and the air column can still divide itself: in halves, thirds, quarters. Each division is another note.",
+        "rhythmHeading": "Three against two",
+        "rhythmText": "Play three even beats over two and you have a rhythm. Speed the same ratio up a few hundred times and you stop counting it. It becomes a perfect fifth."
+      }
+    },
+    {
+      "at": "2026-12-15T09:08:45.173Z",
+      "value": {
+        "reviewed": false,
+        "heading": "From the school band to the principal chair",
+        "intro": "A trombone has seven positions. So, it turns out, does this story. Move the slide.",
+        "stops": [
+          {
+            "when": "Age ten",
+            "title": "School band",
+            "text": "Where it starts for a lot of people. I kept going.",
+            "href": "/stories/both-sides-of-the-curtain/"
+          },
+          {
+            "when": "Sixteen",
+            "title": "Band, and also Linux",
+            "text": "I was exploring programming, IRC and Linux by now. The music carried on alongside.",
+            "href": "/stories/both-sides-of-the-curtain/"
+          },
+          {
+            "when": "College",
+            "title": "Fresno City College",
+            "text": "Out of school band and into college, with the music coming along.",
+            "href": "/stories/both-sides-of-the-curtain/"
+          },
+          {
+            "when": "Fresno",
+            "title": "Gigs around town",
+            "text": "Playing for audiences who hadn’t been required to attend.",
+            "href": "/stories/both-sides-of-the-curtain/"
+          },
+          {
+            "when": "2006 – 2010",
+            "title": "Music director at sea",
+            "text": "Carnival Cruise Line. More than 25 musicians, plus shows, rehearsals, onboarding and evaluations.",
+            "href": "/work/carnival/"
+          },
+          {
+            "when": "2013 – 2018",
+            "title": "Working near the stage",
+            "text": "Managing information technology at the Maui Arts & Cultural Center, and still playing.",
+            "href": "/work/maui-arts-cultural-center/"
+          },
+          {
+            "when": "Now",
+            "title": "Principal trombone",
+            "text": "The Maui Pops Orchestra. Technology pays the bills, so I get to play because I want to.",
+            "href": "/work/maui-pops/"
+          }
+        ],
+        "recordingsHeading": "Some of it, recorded",
+        "recordingsText": "Covers, a transcription and a solo.",
+        "harmonicsHeading": "One slide position, many notes",
+        "harmonicsText": "Hold the slide still and the air column can still divide itself: in halves, thirds, quarters. Each division is another note.",
+        "rhythmHeading": "Three against two",
+        "rhythmText": "Play three even beats over two and you have a rhythm. Speed the same ratio up a few hundred times and you stop counting it. It becomes a perfect fifth."
+      }
+    }
+  ],
+  "item:little-cities": [
+    {
+      "at": "2026-12-15T09:24:12.047Z",
+      "value": {
+        "data": {
+          "id": "little-cities",
+          "kind": "essay",
+          "title": "Little Cities",
+          "summary": "A child looks into the back of a television and sees a skyline. Later, Doom runs very slowly.",
+          "domains": [
+            "technology",
+            "curiosity",
+            "the-lab"
+          ],
+          "lenses": [
+            "explorer",
+            "engineer",
+            "thinker",
+            "performer"
+          ],
+          "status": "published",
+          "map": {
+            "x": 775,
+            "y": 405,
+            "z": -0.3,
+            "side": "right"
+          },
+          "provenance": "Build brief, initial stories and questions, December 2026. Preview copy for Henry's review.",
+          "order": 1
+        },
+        "body": "When I was a child, I saw cities in old TV circuit boards. The components were buildings. The traces were roads. I had no idea what any of it did, but somebody had clearly planned it.\n\nThen there was an Apple IIe, and later a Macintosh, which is where I met the limits of memory.\n\n## Not enough room\n\nA Macintosh without enough RAM had a trick available. Virtual memory let the disk stand in for the memory you didn't have. The trick worked. It was also slow, because a disk is a poor impression of RAM and everyone involved could tell.\n\nA RAM upgrade helped. It also made me ambitious.\n\n## Doom, eventually\n\nI wanted to run Doom on a Mac, so I ran it through SoftWindows, which was software pretending to be a PC. Getting it there took many floppy disks.\n\nIt ran. It ran painfully slowly.\n\nBy any sensible measure this was a poor way to play Doom. But I had put one computer inside another and watched it work, and I understood a little more about why it was slow. The cities had turned out to have traffic.",
+        "links": [
+          {
+            "id": "cities-constraints",
+            "from": "little-cities",
+            "to": "constraints",
+            "label": "The slow version",
+            "relation": "evidence",
+            "explanation": "Doom, through SoftWindows, on a Macintosh. Every layer had a limit, and together they ran painfully slowly.",
+            "playable": true,
+            "reading": "little-cities"
+          },
+          {
+            "id": "cities-curiosity",
+            "from": "little-cities",
+            "to": "curiosity",
+            "label": "Skylines",
+            "relation": "evidence",
+            "explanation": "As a child I looked at circuit boards from old televisions and saw cities. I still think that was a reasonable reading.",
+            "playable": true,
+            "reading": "little-cities"
+          },
+          {
+            "id": "cities-technology",
+            "from": "little-cities",
+            "to": "technology",
+            "label": "First machines",
+            "relation": "evidence",
+            "explanation": "An Apple IIe, then a Macintosh. They are where I first met the limits of a machine.",
+            "playable": true,
+            "reading": "little-cities"
+          }
+        ]
+      }
+    }
+  ],
+  "item:both-sides-of-the-curtain": [
+    {
+      "at": "2026-12-15T09:26:17.347Z",
+      "value": {
+        "data": {
+          "id": "both-sides-of-the-curtain",
+          "kind": "essay",
+          "title": "Both Sides of the Curtain",
+          "label": "Both Sides of the Curtain",
+          "summary": "Two paths, one in music and one in technology, that never took turns.",
+          "domains": [
+            "music",
+            "technology",
+            "leadership"
+          ],
+          "lenses": [
+            "explorer",
+            "professional",
+            "musician",
+            "performer"
+          ],
+          "status": "published",
+          "map": {
+            "x": 400,
+            "y": 270,
+            "z": 0.1,
+            "side": "left"
+          },
+          "provenance": "Build brief, initial stories and questions, December 2026. Preview copy for Henry's review.",
+          "order": 2
+        },
+        "body": "I joined the school band at ten. At sixteen I was exploring programming, IRC and Linux. People sometimes ask when I switched from music to technology. I didn't. They ran in parallel, and they still do.\n\n## The music side\n\nAfter school band came Fresno City College and gigs around Fresno. Then ships: from 2006 to 2010 I was a music director with Carnival Cruise Line, leading more than 25 musicians.\n\n## The other side\n\nFrom 2013 I managed information technology at the Maui Arts & Cultural Center. Cloud services at Tessitura followed, and in 2026 I became a chief information officer.\n\n## Why choose one for a living\n\nChoosing technology gave me freedom. I could play because I wanted to, without depending on music for income. That changes which gigs you say yes to, and it changes how you feel walking into them.\n\nSo the music continued throughout. I play principal trombone with the Maui Pops Orchestra.",
+        "links": [
+          {
+            "id": "curtain-music",
+            "from": "both-sides-of-the-curtain",
+            "to": "music",
+            "label": "The first path",
+            "relation": "evidence",
+            "explanation": "School band at ten, then Fresno City College, gigs around Fresno, ships, and now the Maui Pops Orchestra.",
+            "playable": true,
+            "reading": "both-sides-of-the-curtain"
+          },
+          {
+            "id": "curtain-technology",
+            "from": "both-sides-of-the-curtain",
+            "to": "technology",
+            "label": "The second path",
+            "relation": "evidence",
+            "explanation": "At sixteen I was exploring programming, IRC and Linux. The music carried on at the same time.",
+            "playable": true,
+            "reading": "both-sides-of-the-curtain"
+          },
+          {
+            "id": "curtain-leadership",
+            "from": "both-sides-of-the-curtain",
+            "to": "leadership",
+            "label": "From both sides",
+            "relation": "perspective",
+            "explanation": "I learned about leadership by directing musicians, and by sitting in the band watching someone else do it.",
+            "playable": true,
+            "reading": "both-sides-of-the-curtain"
+          }
+        ]
+      }
+    }
+  ]
+}

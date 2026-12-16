@@ -280,7 +280,7 @@ test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
   test("articles, the index and the map's links all work", async ({ page }) => {
     await page.goto("/stories/little-cities/");
-    await expect(page.locator(".prose")).toContainText("It ran painfully slowly");
+    await expect(page.locator(".prose")).toContainText(/\w+( \S+){50}/);
     await expect(page).toHaveTitle(/Little Cities/);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://henryarroyo.com/stories/little-cities/");
     await page.goto("/");

@@ -13,7 +13,8 @@ const file = (name: string) => readFileSync(join(root, name), "utf8");
 
 beforeEach(() => {
   root = mkdtempSync(join(tmpdir(), "content-"));
-  cpSync(real, root, { recursive: true });
+  // Henry's own edits leave a history. The tests start without one.
+  cpSync(real, root, { recursive: true, filter: (path) => !path.endsWith("history.json") });
   store = openStore(folder(root));
 });
 afterEach(() => rmSync(root, { recursive: true }));
@@ -101,9 +102,9 @@ test("the last three versions are kept, newest first, and can be brought back", 
 
 test("approving something is not a new version", async () => {
   const item = await opened("music");
-  await store.saveItem({ ...item, data: { ...item.data, reviewed: true } });
+  await store.saveItem({ ...item, data: { ...item.data, reviewed: !item.data.reviewed } });
   const { version, copy, history } = await store.read();
-  await store.saveCopy({ version, section: "about", value: { ...copy.about, reviewed: true } });
+  await store.saveCopy({ version, section: "about", value: { ...copy.about, reviewed: !copy.about.reviewed } });
   assert.deepEqual(history, {});
   assert.deepEqual((await store.read()).history, {});
 });

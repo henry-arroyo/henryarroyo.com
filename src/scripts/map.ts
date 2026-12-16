@@ -315,44 +315,77 @@ export class StarMap {
       }
     });
 
-    // Drag with a mouse or pen. Touch is left alone so the page always scrolls.
-    let drag: { x: number; y: number; camera: Camera; moved: boolean } | null = null;
+    // One pointer drags the map, two fingers pinch it. An upward or downward swipe
+    // still scrolls the page: CSS touch-action gives those to the browser, which cancels the pointer.
+    const held = new Map<number, { x: number; y: number }>();
+    let grip: { x: number; y: number; spread: number; camera: Camera } | null = null;
+    let moving = false;
+    let swallow = false;
+    const grasp = () => {
+      const box = frame.getBoundingClientRect();
+      const [a, b = a] = [...held.values()];
+      if (!a || !b) return null;
+      return { x: (a.x + b.x) / 2 - box.left, y: (a.y + b.y) / 2 - box.top, spread: Math.hypot(a.x - b.x, a.y - b.y) || 1 };
+    };
+    const regrip = () => {
+      const at = grasp();
+      grip = at && { ...at, camera: { ...this.camera } };
+    };
     chart.addEventListener("pointerdown", (event) => {
-      if (event.pointerType === "touch" || event.button !== 0) return;
-      drag = { x: event.clientX, y: event.clientY, camera: { ...this.camera }, moved: false };
+      if (event.button !== 0 || held.size === 2) return;
+      if (held.size === 0) swallow = false;
+      held.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      regrip();
     });
     chart.addEventListener("dragstart", (event) => event.preventDefault());
     addEventListener("pointermove", (event) => {
-      if (!drag) return;
-      const dx = event.clientX - drag.x;
-      const dy = event.clientY - drag.y;
-      if (!drag.moved && Math.hypot(dx, dy) < 5) return;
-      drag.moved = true;
-      cancelAnimationFrame(this.flight);
-      chart.classList.add("is-dragging");
-      const { camera } = drag;
+      if (!held.has(event.pointerId)) return;
+      held.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      const at = grasp();
+      if (!at || !grip) return;
+      if (!moving) {
+        const [dx, dy] = [Math.abs(at.x - grip.x), Math.abs(at.y - grip.y)];
+        if (held.size === 1 && event.pointerType === "touch" && (dx < 8 || dx < dy)) return;
+        if (held.size === 1 && Math.hypot(dx, dy) < 5) return;
+        moving = swallow = true;
+        cancelAnimationFrame(this.flight);
+        chart.classList.add("is-dragging");
+        // Start from here, so the stars don't jump by the distance it took to be sure.
+        regrip();
+        return;
+      }
+      const { camera } = grip;
+      const { w, h } = this.size;
       const bound = (n: number, max: number) => Math.max(-0.1 * max, Math.min(1.1 * max, n));
+      const k = Math.max(REACH.min, Math.min(REACH.max, camera.k * (at.spread / grip.spread)));
+      // Whatever was under the fingers stays under them.
       this.camera = {
-        k: camera.k,
-        x: bound(camera.x - (dx / this.size.w / camera.k) * WIDTH, WIDTH),
-        y: bound(camera.y - (dy / this.size.h / camera.k) * HEIGHT, HEIGHT),
+        k,
+        x: bound(camera.x + ((grip.x - w / 2) / camera.k - (at.x - w / 2) / k) * (WIDTH / w), WIDTH),
+        y: bound(camera.y + ((grip.y - h / 2) / camera.k - (at.y - h / 2) / k) * (HEIGHT / h), HEIGHT),
       };
       this.draw();
     });
-    const drop = () => {
-      if (drag?.moved) {
-        // Swallow the click that ends a drag.
-        const swallow = (e: Event) => { e.stopPropagation(); e.preventDefault(); };
-        chart.addEventListener("click", swallow, { capture: true });
-        setTimeout(() => {
-          chart.removeEventListener("click", swallow, { capture: true });
-          chart.classList.remove("is-dragging");
-        });
-      }
-      drag = null;
+    const drop = (event: PointerEvent) => {
+      if (!held.delete(event.pointerId)) return;
+      regrip();
+      if (held.size > 0) return;
+      moving = false;
+      chart.classList.remove("is-dragging");
     };
     addEventListener("pointerup", drop);
     addEventListener("pointercancel", drop);
+    // A drag can end in a click. Ignore it, but never a keyboard click, which has no detail.
+    chart.addEventListener("click", (event) => {
+      if (!swallow || event.detail === 0) return;
+      swallow = false;
+      event.stopPropagation();
+      event.preventDefault();
+    }, { capture: true });
+    // Two fingers on the map belong to the map, whichever way they move.
+    chart.addEventListener("touchmove", (event) => {
+      if (event.touches.length > 1 && event.cancelable) event.preventDefault();
+    }, { passive: false });
 
     // Plain scrolling belongs to the page. Pinch and Ctrl+scroll zoom the map.
     chart.addEventListener("wheel", (event) => {
@@ -373,7 +406,7 @@ export class StarMap {
       if (easing) requestAnimationFrame(ease);
     };
     chart.addEventListener("pointermove", (event) => {
-      if (event.pointerType === "touch" || isStill()) return;
+      if (isStill()) return;
       aim = { x: (event.clientX / innerWidth - 0.5) * -2, y: (event.clientY / innerHeight - 0.5) * -2 };
       if (!easing) {
         easing = true;

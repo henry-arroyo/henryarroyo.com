@@ -84,8 +84,11 @@ const json = JSON.stringify(publicGraph).replaceAll("<", "\\u003c");
 <style is:global>
   .stage { position: relative; height: max(calc(100svh - var(--header)), 39rem); margin-top: 0; }
   .chart { position: absolute; inset: calc(-1 * var(--header)) 0 0; overflow: clip; }
-  .chart.is-draggable { cursor: grab; }
-  .chart.is-dragging { cursor: grabbing; user-select: none; }
+  /* Sideways drags and pinches move the map; up and down scrolls the page. */
+  .chart.is-draggable { cursor: grab; touch-action: pan-y; }
+  .chart.is-dragging { cursor: grabbing; }
+  /* The stars show their own press, so the browser's box, link preview and text selection stay away. */
+  .chart, .space { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
   .frame { position: absolute; inset: 8.2rem 9rem 7rem max(31rem, 37%); }
   html[data-lens="performer"] .frame { left: max(35rem, 43%); }
   .lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
@@ -112,7 +115,7 @@ const json = JSON.stringify(publicGraph).replaceAll("<", "\\u003c");
   .has-focus .edge.is-minor .seen { opacity: 0; }
   .frame .edge.is-lit .seen { opacity: 0.6; }
   .frame .edge.is-lit .hit { pointer-events: stroke; }
-  .frame .edge:hover .seen, .frame .edge.is-chosen .seen { opacity: 1; stroke: var(--star-leadership); }
+  .frame .edge.is-chosen .seen { opacity: 1; stroke: var(--star-leadership); }
   .frame .edge.is-walked .seen { opacity: 1; stroke: var(--accent); stroke-width: 2; stroke-dasharray: none; }
 
   .star {
@@ -121,7 +124,7 @@ const json = JSON.stringify(publicGraph).replaceAll("<", "\\u003c");
   }
   .dot { width: calc(var(--r) * 2); height: calc(var(--r) * 2); border-radius: 50%; background: var(--c); box-shadow: 0 0 calc(var(--r) * 2.4) color-mix(in srgb, var(--c) 55%, transparent); transition: transform 260ms var(--ease), box-shadow 260ms; }
   .is-domain .dot { box-shadow: 0 0 6px var(--c), 0 0 26px color-mix(in srgb, var(--c) 45%, transparent); }
-  .star:hover .dot, .star.is-selected .dot { transform: scale(1.5); }
+  .star:active .dot, .star.is-selected .dot { transform: scale(1.5); }
   .star:focus-visible { outline: none; }
   .star:focus-visible .dot { outline: 2px solid var(--paper); outline-offset: 6px; }
   .star .name {
@@ -136,12 +139,20 @@ const json = JSON.stringify(publicGraph).replaceAll("<", "\\u003c");
   .star.is-domain .name { font-family: var(--serif); font-size: 1.6rem; font-weight: 360; letter-spacing: -0.01em; color: var(--paper); }
   .star:not(.is-domain, .is-idea) .name { opacity: 0; }
   .star:not(.is-domain, .is-idea) .dot { opacity: 0.8; }
-  .frame.is-close .name, .star:hover .name, .star:focus-visible .name { opacity: 1 !important; color: var(--paper); }
-  .star:hover, .star:focus-visible { z-index: 5; }
+  .frame.is-close .name, .star:focus-visible .name { opacity: 1 !important; color: var(--paper); }
+  .star:focus-visible { z-index: 5; }
   .has-focus .star { opacity: 0.32; }
   .has-focus .star:not(.is-domain, .is-near, .is-selected) .name { opacity: 0; }
-  .has-focus .star.is-near, .has-focus .star.is-selected, .has-focus .star:hover, .has-focus .star:focus-visible, .has-focus .star.is-walked { opacity: 1; }
+  .has-focus .star.is-near, .has-focus .star.is-selected, .has-focus .star:focus-visible, .has-focus .star.is-walked { opacity: 1; }
   .has-focus .star.is-near .name, .has-focus .star.is-selected .name, .has-focus .star.is-walked .name { opacity: 1 !important; color: var(--paper); }
+  /* Phones keep :hover on whatever was tapped last, so only a real pointer gets it. */
+  @media (hover: hover) {
+    .frame .edge:not(.is-walked):hover .seen { opacity: 1; stroke: var(--star-leadership); }
+    .star:hover { z-index: 5; }
+    .star:hover .dot { transform: scale(1.5); }
+    .star:hover .name { opacity: 1 !important; color: var(--paper); }
+    .has-focus .star:hover { opacity: 1; }
+  }
   .star.is-target { opacity: 1 !important; }
   .star.is-target .name { opacity: 1 !important; color: var(--accent) !important; }
   .star.is-target::before { content: ""; position: absolute; width: calc(var(--r) * 2 + 1.1rem); aspect-ratio: 1; border: 1.5px solid var(--accent); border-radius: 50%; }

@@ -129,15 +129,13 @@ After changing the template:
 aws cloudformation deploy --profile henryarroyo-site --stack-name henryarroyo-site --template-file hosting/stack.yaml --capabilities CAPABILITY_IAM
 ```
 
-**Still to do at launch, in this order:**
+The site launched on December 15, 2026. Launch also made two changes to the distribution that the template doesn't cover: the function `henryarroyo-site-rewrite` runs on viewer requests, and 403 and 404 errors show `/404.html` with status 404.
 
-1. Invite yourself. Cognito emails a temporary password, and the first sign-in sets up an authenticator app. `PEOPLE_POOL` is in the stack's outputs.
-   ```bash
-   aws cognito-idp admin-create-user --profile henryarroyo-site --user-pool-id PEOPLE_POOL --username YOU@EXAMPLE.COM --user-attributes Name=email,Value=YOU@EXAMPLE.COM Name=email_verified,Value=true
-   ```
-2. Attach the CloudFront function `henryarroyo-site-rewrite` to the distribution's default behavior, as a viewer request function. The current site keeps working with it.
-3. Run `npm run release`. This replaces the public site, and the live content starts from `src/content/`.
-4. Change the distribution's custom error responses for 403 and 404 to `/404.html` with status 404.
+To invite another editor (`PEOPLE_POOL` is in the stack's outputs), run this. Cognito emails a temporary password, and the first sign-in sets up an authenticator app.
+
+```bash
+aws cognito-idp admin-create-user --profile henryarroyo-site --user-pool-id PEOPLE_POOL --username YOU@EXAMPLE.COM --user-attributes Name=email,Value=YOU@EXAMPLE.COM Name=email_verified,Value=true
+```
 
 ## Credits
 
